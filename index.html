@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4GAMES STORE</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX/TSX in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="bg-[#050C1A] text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Helper to render Lucide icons as React SVG components
+    function createLucideIcon(kebabName, props = {}) {
+      const { className = '', size = 24, strokeWidth = 2, ...rest } = props;
+      const iconRef = React.useRef(null);
+
+      React.useEffect(() => {
+        if (!iconRef.current || !window.lucide || !window.lucide.icons) return;
+        const pascalName = kebabName
+          .split('-')
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join('');
+        const iconDef = window.lucide.icons[pascalName] || window.lucide.icons[kebabName];
+        if (iconDef && typeof window.lucide.createElement === 'function') {
+          const svg = window.lucide.createElement(iconDef);
+          svg.setAttribute('class', className);
+          svg.setAttribute('stroke-width', String(strokeWidth));
+          if (!className.includes('w-') && !className.includes('h-')) {
+            svg.setAttribute('width', String(size));
+            svg.setAttribute('height', String(size));
+          }
+          iconRef.current.innerHTML = '';
+          iconRef.current.appendChild(svg);
+        }
+      }, [kebabName, className, size, strokeWidth]);
+
+      return <span ref={iconRef} className="inline-flex items-center justify-center shrink-0" {...rest} />;
+    }
+
+        const ShoppingCart = (props) => createLucideIcon("shopping-cart", props);
+    const Search = (props) => createLucideIcon("search", props);
+    const Shield = (props) => createLucideIcon("shield", props);
+    const Globe = (props) => createLucideIcon("globe", props);
+    const ChevronLeft = (props) => createLucideIcon("chevron-left", props);
+    const ChevronRight = (props) => createLucideIcon("chevron-right", props);
+    const Star = (props) => createLucideIcon("star", props);
+    const Zap = (props) => createLucideIcon("zap", props);
+    const Check = (props) => createLucideIcon("check", props);
+    const X = (props) => createLucideIcon("x", props);
+    const Flame = (props) => createLucideIcon("flame", props);
+    const Award = (props) => createLucideIcon("award", props);
+    const Trash2 = (props) => createLucideIcon("trash2", props);
+    const Plus = (props) => createLucideIcon("plus", props);
+    const Minus = (props) => createLucideIcon("minus", props);
+    const Settings = (props) => createLucideIcon("settings", props);
+    const BarChart3 = (props) => createLucideIcon("bar-chart3", props);
+    const Package = (props) => createLucideIcon("package", props);
+    const Users = (props) => createLucideIcon("users", props);
+    const LogOut = (props) => createLucideIcon("log-out", props);
+    const Copy = (props) => createLucideIcon("copy", props);
+    const CheckCircle = (props) => createLucideIcon("check-circle", props);
+    const Menu = (props) => createLucideIcon("menu", props);
+    const Eye = (props) => createLucideIcon("eye", props);
+    const Phone = (props) => createLucideIcon("phone", props);
+    const Sparkles = (props) => createLucideIcon("sparkles", props);
+    const Gamepad2 = (props) => createLucideIcon("gamepad2", props);
+    const Sun = (props) => createLucideIcon("sun", props);
+    const Moon = (props) => createLucideIcon("moon", props);
+    const User = (props) => createLucideIcon("user", props);
+    const Gift = (props) => createLucideIcon("gift", props);
+    const KeyRound = (props) => createLucideIcon("key-round", props);
+    const UserPlus = (props) => createLucideIcon("user-plus", props);
+    const Lock = (props) => createLucideIcon("lock", props);
+    const Mail = (props) => createLucideIcon("mail", props);
+    const AlertCircle = (props) => createLucideIcon("alert-circle", props);
+    const Tag = (props) => createLucideIcon("tag", props);
+    const Calendar = (props) => createLucideIcon("calendar", props);
+    const Percent = (props) => createLucideIcon("percent", props);
+    const ExternalLink = (props) => createLucideIcon("external-link", props);
+    const MessageSquare = (props) => createLucideIcon("message-square", props);
+    const Send = (props) => createLucideIcon("send", props);
+    const Upload = (props) => createLucideIcon("upload", props);
+    const ImageIcon = (props) => createLucideIcon("image", props);
+    const FileText = (props) => createLucideIcon("file-text", props);
+    const Ban = (props) => createLucideIcon("ban", props);
+    const CheckSquare = (props) => createLucideIcon("check-square", props);
+    const Cpu = (props) => createLucideIcon("cpu", props);
+    const Monitor = (props) => createLucideIcon("monitor", props);
+
+// ============================================================================
+// UTILITY FUNCTIONS & CONSTANTS
+// ============================================================================
+
+const STORAGE_KEY = 'fourgames_store_data_v11';
+const SESSION_KEY = 'fourgames_active_session_v11';
+const POPUP_DISMISS_KEY = 'fourgames_popup_dismissed_v11';
+
+const steamImg = (appId) =>
+  `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
+
+const GAME_TITLE_APP_ID_MAP = {
+  'resident evil 4': 2050650,
+  'resident evil 2': 883710,
+  'resident evil 3': 952060,
+  'resident evil 7': 418370,
+  'resident evil village': 1196590,
+  'red dead redemption 2': 1174180,
+  'grand theft auto v': 271590,
+  'gta v': 271590,
+  'cyberpunk 2077': 1091500,
+  'hogwarts legacy': 990080,
+  'euro truck simulator 2': 227300,
+  'american truck simulator': 270880,
+  'forza horizon 4': 1293830,
+  'forza horizon 5': 1551360,
+  'ea sports fc 25': 2669320,
+  'ea sports fc 24': 2195250,
+  'call of duty: modern warfare ii': 1938090,
+  'the forest': 242760,
+  'rust': 252490,
+  'wallpaper engine': 431960,
+  'outlast': 238320,
+  'little nightmares': 424840,
+  'tomb raider': 203160,
+  'uncharted': 1659420,
+  'ark: survival ascended': 2399830,
+  'ark: survival evolved': 346110,
+  'cities: skylines': 255710,
+  'farming simulator 22': 1248130,
+  'r.e.p.o.': 3241660,
+  'god of war': 1593500,
+  'elden ring': 1245620,
+  'sekiro': 814380,
+  'black myth: wukong': 2358720,
+  'spider-man': 1817070,
+  'the last of us': 1888930,
+  'horizon zero dawn': 1151640,
+  'days gone': 1259420,
+  'ghost of tsushima': 2215430,
+  'doom eternal': 782330,
+  'witcher 3': 292030,
+  'detroit: become human': 1222140,
+  'assetto corsa': 244210,
+  'beamng.drive': 284160,
+  'phasmophobia': 739630,
+  'lethal company': 1966720,
+  'sons of the forest': 1326470,
+  'palworld': 1623730,
+};
+
+const resolveGameImageByTitle = (title, fallbackAppId) => {
+  if (!title) return fallbackAppId ? steamImg(fallbackAppId) : '';
+  const normalized = title.toLowerCase().trim();
+  for (const [key, appId] of Object.entries(GAME_TITLE_APP_ID_MAP)) {
+    if (normalized.includes(key)) return steamImg(appId);
+  }
+  return fallbackAppId ? steamImg(fallbackAppId) : '';
+};
+
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || '').trim());
+
+const formatJOD = (val) => `JOD ${(Number(val) || 0).toFixed(3)}`;
+
+const isOfferActive = (product) => {
+  if (product.promoPrice === null || product.promoPrice === undefined) return false;
+  if (Number(product.promoPrice) >= Number(product.originalPrice)) return false;
+  if (!product.promoExpiresAt) return true;
+  return new Date(product.promoExpiresAt).getTime() > Date.now();
+};
+
+const isOfferExpired = (product) => {
+  if (product.promoPrice === null || product.promoPrice === undefined) return false;
+  if (Number(product.promoPrice) >= Number(product.originalPrice)) return false;
+  if (!product.promoExpiresAt) return false;
+  return new Date(product.promoExpiresAt).getTime() <= Date.now();
+};
+
+const getEffectivePrice = (product) =>
+  isOfferActive(product) ? Number(product.promoPrice) : Number(product.originalPrice);
+
+const getDiscountPct = (product) => {
+  const eff = getEffectivePrice(product);
+  if (eff >= product.originalPrice || product.originalPrice <= 0) return 0;
+  return Math.round(((product.originalPrice - eff) / product.originalPrice) * 100);
+};
+
+// Reusable Game Cover with fallback
+const GameCover = ({ src, alt, titleForLookup, className = '', accent = 'from-[#0B224B] via-[#0A162E] to-[#050C1A]' }) => {
+  const [failed, setFailed] = useState(false);
+  const resolvedSrc = src || resolveGameImageByTitle(titleForLookup || alt);
+
+  if (!resolvedSrc || failed) {
+    return (
+      <div className={`flex flex-col items-center justify-center bg-gradient-to-br ${accent} p-4 text-center ${className}`}>
+        <Gamepad2 className="h-10 w-10 text-[#3B82F6]/80" />
+        <span className="mt-2 line-clamp-2 text-xs font-extrabold text-white/90">{alt}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-cover ${className}`}
+    />
+  );
+};
+
+// Store Brand Logo
+const BrandLogo = ({ size = 'md', customLogo = '' }) => {
+  const height = size === 'sm' ? 32 : size === 'lg' ? 54 : 42;
+  if (customLogo) {
+    return (
+      <div className="inline-flex items-center select-none rounded-xl border border-[#2563EB]/30 bg-white/95 px-2.5 py-1 shadow-[0_0_16px_rgba(37,99,235,0.3)]">
+        <img src={customLogo} alt="Store Logo" style={{ height }} className="w-auto object-contain" />
+      </div>
+    );
+  }
+  return (
+    <div className="inline-flex items-center select-none rounded-xl border border-[#2563EB]/30 bg-white/95 px-2.5 py-1 shadow-[0_0_16px_rgba(37,99,235,0.3)] transition hover:shadow-[0_0_22px_rgba(59,130,246,0.5)]">
+      <svg height={height} viewBox="0 0 180 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fgNavyMain" x1="0" y1="0" x2="180" y2="86" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#0B224B" />
+            <stop offset="55%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#0B224B" />
+          </linearGradient>
+        </defs>
+        <path d="M42 36L54 14C58 7 65 4 74 4H98L90 16H74C70 16 66 18 64 22L56 36H42Z" fill="url(#fgNavyMain)" />
+        <path d="M110 4H142L128 36H114L124 14H106L110 4Z" fill="url(#fgNavyMain)" />
+        <path d="M24 52H106L94 64H40L32 72H76L68 82H10L24 52Z" fill="url(#fgNavyMain)" />
+        <path d="M126 52H150L136 74C132 80 124 82 114 82H84L94 70H116C121 70 124 68 126 64L134 52Z" fill="url(#fgNavyMain)" />
+        <path d="M64 22C66 18 70 16 74 16H90" stroke="#60A5FA" strokeWidth="1.5" strokeOpacity="0.85" />
+        <path d="M94 70H116C121 70 124 68 126 64" stroke="#60A5FA" strokeWidth="1.5" strokeOpacity="0.85" />
+        <rect x="24" y="14" width="6" height="6" fill="#0B224B" />
+        <rect x="33" y="10" width="5" height="5" fill="#1D4ED8" />
+        <rect x="30" y="21" width="6" height="6" fill="#60A5FA" />
+        <rect x="20" y="26" width="5" height="5" fill="#0B224B" />
+        <rect x="148" y="14" width="6" height="6" fill="#0B224B" />
+        <rect x="141" y="24" width="5" height="5" fill="#60A5FA" />
+        <rect x="145" y="60" width="6" height="6" fill="#1D4ED8" />
+        <rect x="137" y="70" width="5" height="5" fill="#0B224B" />
+        <rect x="154" y="68" width="5" height="5" fill="#60A5FA" />
+        <text x="90" y="33" textAnchor="middle" fill="#050C1A" fontFamily="Rajdhani, Cairo, sans-serif" fontWeight="900" fontSize="30">4</text>
+        <text x="90" y="50" textAnchor="middle" fill="#050C1A" fontFamily="Rajdhani, Cairo, sans-serif" fontWeight="900" fontSize="20" letterSpacing="3">GAMES</text>
+        <text x="90" y="63" textAnchor="middle" fill="#0B224B" fontFamily="Rajdhani, Cairo, sans-serif" fontWeight="800" fontSize="11" letterSpacing="5">STORE</text>
+      </svg>
+    </div>
+  );
+};
+
+// ============================================================================
+// INITIAL DATA
+// ============================================================================
+
+const futureDate = (days, hours = 0) =>
+  new Date(Date.now() + days * 86400000 + hours * 3600000).toISOString();
+
+const pastDate = (hours = 12) =>
+  new Date(Date.now() - hours * 3600000).toISOString();
+
+const makeProduct = (
+  id, appId, title, titleAr, category, platform, originalPrice, promoPrice,
+  rating, reviewsCount, badge = 'STEAM', featured = false, hotDeal = false,
+  eligibleForB2G1 = true, pointsCost = null, earnPoints = null, extra = {}
+) => {
+  const effective = promoPrice !== null && promoPrice < originalPrice ? promoPrice : originalPrice;
+  return {
+    id,
+    title,
+    titleAr,
+    image: resolveGameImageByTitle(title, appId),
+    category,
+    platform,
+    originalPrice,
+    promoPrice,
+    promoExpiresAt: promoPrice !== null && promoPrice < originalPrice ? futureDate(3, (appId % 16) + 1) : null,
+    rating,
+    reviewsCount,
+    inStock: extra.inStock !== undefined ? extra.inStock : true,
+    stock: 50,
+    unlimited: true,
+    featured,
+    hotDeal,
+    instantDelivery: true,
+    eligibleForB2G1,
+    pointsCost: pointsCost ?? Math.max(5, Math.round(effective * 2)),
+    earnPoints: earnPoints ?? Math.max(1, Math.round(effective * 1)),
+    accent: 'from-[#102A5C] via-[#0A162E] to-[#050C1A]',
+    badge,
+    descAr: `نسخة رقمية أصلية من لعبة ${titleAr} مع تسليم فوري ودعم فني مباشر.`,
+    descEn: `Original digital edition of ${title} with instant delivery and direct support.`,
+    reqMin: extra.reqMin || 'CPU: Intel i5 / Ryzen 5 | RAM: 8-16 GB | GPU: GTX 1060+ | Storage: 50+ GB',
+    keys: [`4GMS-${appId}-XXXX`],
+    accountEmail: extra.accountEmail || `vault.${appId}@4games.jo`,
+    accountPassword: extra.accountPassword || `4G@${appId}#Pass`,
+    accountName: extra.accountName || `${title} Account`,
+    ...extra,
+  };
+};
+
+const createInitialData = () => ({
+  settings: {
+    storeName: '4GAMES STORE',
+    customLogo: '',
+    whatsapp: '0796875520',
+    currency: 'JOD',
+    defaultLang: 'ar',
+    heroTitleEn: 'WELCOME TO 4GAMES STORE',
+    heroTitleAr: 'مرحباً بك في 4GAMES STORE',
+    heroSubtitleEn: 'Your Ultimate Gaming Destination. Discover Amazing Games & Exclusive Deals.',
+    heroSubtitleAr: 'وجهتك الأولى لعالم الألعاب. اكتشف أقوى الألعاب بأفضل الأسعار وعروض حصرية.',
+    tickerAr: '⚡ تسليم فوري + لوحة تحكم خاصة + عرض لعبتين والثالثة هدية مجاناً! 🎮 تابعنا على إنستغرام للحصول على العروض الحصرية 🔥',
+    tickerEn: '⚡ Instant Delivery + Exclusive Account Dashboard + Buy 2 Games Get 1 FREE! 🎮 Follow us on Instagram for exclusive deals 🔥',
+    policies: {
+      exchangeAr: 'يمكن استبدال الحساب خلال 24 ساعة من الشراء فقط في حال وجود مشكلة تقنية مثبتة في بيانات الدخول ولم يتم تغيير كلمة المرور أو الإيميل.',
+      exchangeEn: 'Accounts can be exchanged within 24 hours of purchase only if there is a verified technical issue with the login credentials and credentials have not been altered.',
+      refundAr: 'لا يمكن استرجاع الأموال بعد فك قفل بيانات الحساب وتسليمها (الإيميل وكلمة السر). يتم الاسترجاع فقط في حال عدم توفر اللعبة قبل التسليم أو تعذر التبديل.',
+      refundEn: 'Refunds are not available once account credentials (email & password) have been unlocked and delivered. Refunds apply only if a game is unavailable prior to delivery.',
+    },
+    cliq: {
+      cliqAlias: '4GAMESJO',
+      cliqBankName: 'Arab Bank / Jordan',
+      cliqRedirectUrl: 'https://www.cliq.jo',
+      cliqInstructionsAr: 'حوّل المبلغ عبر تطبيق البنك (CliQ) إلى الاسم المستعار الموضح، ثم أدخل رقم الحوالة أو اسم المحوّل بالأسفل ليقوم الأدمن بمراجعتها وقبولها.',
+      cliqInstructionsEn: 'Transfer the exact amount via CliQ using the alias shown, then enter your transfer reference or sender name below for admin verification.',
+    },
+  },
+  coupons: [
+    { id: 'c1', code: '4GAMES10', type: 'percent', value: 10, minOrder: 0, active: true },
+    { id: 'c2', code: 'WELCOME2', type: 'fixed', value: 2, minOrder: 10, active: false },
+  ],
+  orders: [
+    {
+      id: 'ORD-4G-1001',
+      customerName: 'أحمد العلي',
+      email: 'ahmad@example.com',
+      phone: '0791234567',
+      country: 'Jordan',
+      transferRef: 'CLIQ-998811 - أحمد العلي',
+      items: [
+        {
+          productId: 'g29',
+          title: 'Hogwarts Legacy',
+          titleAr: 'هوجورتس ليجاسي',
+          price: 6.99,
+          qty: 1,
+          key: 'HGWT-4GMS-9912',
+          accountName: 'Hogwarts Legacy Account',
+          accountEmail: 'vault.990080@4games.jo',
+          accountPassword: '4G@990080#Pass',
+        },
+      ],
+      subtotal: 6.99,
+      discount: 0,
+      total: 6.99,
+      paymentMethod: 'cliq',
+      status: 'completed',
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  loyalty: {
+    enabled: true,
+    minRedeemPoints: 5,
+    pointValueJod: 0.1,
+    referralBonusPoints: 10,
+  },
+  popup: {
+    enabled: true,
+    badgeAr: 'عرض لفترة محدودة',
+    badgeEn: 'LIMITED TIME OFFER',
+    titleAr: 'اشترِ لعبتين واحصل على الثالثة مجاناً!',
+    titleEn: 'BUY 2 GAMES AND GET THE THIRD GAME FREE!',
+    descAr: 'اختر أي لعبتين مؤهلتين من متجرنا وستحصل على اللعبة الثالثة الأقل سعراً مجاناً تلقائياً في السلة!',
+    descEn: 'Choose any two eligible games from our store and receive the third lowest-priced eligible game FREE automatically in your cart!',
+    eligibleProductIds: ['g29', 'g40', 'g14', 'g18', 'g23'],
+  },
+  categories: [
+    { id: 'bundles', nameAr: 'بكج ألعاب (+25 لعبة)', nameEn: 'Game Bundles (25+)', icon: '🎁', enabled: true, cover: steamImg(1091500), accent: 'from-purple-900/80 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'simulation', nameAr: 'المحاكاة', nameEn: 'Simulation', icon: '🛩️', enabled: true, cover: steamImg(227300), accent: 'from-amber-900/70 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'adventure', nameAr: 'ألعاب التختيم والمغامرات', nameEn: 'Story & Adventure', icon: '🧭', enabled: true, cover: steamImg(1174180), accent: 'from-red-900/75 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'action', nameAr: 'ألعاب الأكشن', nameEn: 'Action', icon: '⚔️', enabled: true, cover: steamImg(1938090), accent: 'from-blue-900/80 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'racing', nameAr: 'سيارات وسباق', nameEn: 'Racing', icon: '🏎️', enabled: true, cover: steamImg(1293830), accent: 'from-cyan-900/75 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'open-world', nameAr: 'سيرفايفل وعالم مفتوح', nameEn: 'Survival & Open World', icon: '🏕️', enabled: true, cover: steamImg(242760), accent: 'from-emerald-900/70 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'sports', nameAr: 'ألعاب الرياضة', nameEn: 'Sports', icon: '⚽', enabled: true, cover: steamImg(2669320), accent: 'from-sky-900/75 via-[#0A162E]/85 to-[#050C1A]/95' },
+    { id: 'horror-other', nameAr: 'ألعاب الرعب وأخرى', nameEn: 'Horror & Other', icon: '👻', enabled: true, cover: steamImg(3241660), accent: 'from-slate-800/80 via-[#0A162E]/85 to-[#050C1A]/95' },
+  ],
+  platforms: [
+    { id: 'steam', nameAr: 'ستيم', nameEn: 'Steam', status: 'available' },
+    { id: 'playstation', nameAr: 'سوني', nameEn: 'PlayStation', status: 'coming_soon' },
+    { id: 'epic', nameAr: 'ايبك قيمز', nameEn: 'Epic Games', status: 'available' },
+    { id: 'ubisoft', nameAr: 'يوبي سوفت', nameEn: 'Ubisoft', status: 'available' },
+  ],
+  products: [
+    // BUNDLES (بكج ألعاب +25 لعبة)
+    makeProduct('b1', 1091500, 'Mega Steam Bundle (25+ Games)', 'بكج ستيم العملاق (أكثر من 25 لعبة)', 'bundles', 'steam', 120.000, 19.990, 5.0, 412, '25+ BUNDLE', true, true, false, 40, 20),
+    makeProduct('b2', 1174180, 'Open World Legends Bundle (30+ Games)', 'بكج أساطير العالم المفتوح (+30 لعبة)', 'bundles', 'steam', 140.000, 24.990, 4.9, 289, '30+ BUNDLE', false, true, false, 50, 25),
+    makeProduct('b3', 1938090, 'Action & FPS Mega Pack (25+ Games)', 'بكج الأكشن والتصويب (+25 لعبة)', 'bundles', 'steam', 110.000, 17.990, 4.9, 234, '25+ BUNDLE', false, false, false, 36, 18),
+    makeProduct('b4', 227300, 'Simulation & Racing Pack (25+ Games)', 'بكج المحاكاة والسباق (+25 لعبة)', 'bundles', 'steam', 95.000, 14.990, 4.8, 176, '25+ BUNDLE', false, false, false, 30, 15),
+    makeProduct('b5', 1593500, 'Sony PlayStation PC Bundle (5 Hits)', 'بكج حصريات سوني على PC (5 ألعاب)', 'bundles', 'steam', 150.000, 18.990, 5.0, 312, 'SONY BUNDLE', true, true, false, 38, 19),
+    makeProduct('b6', 2050650, 'Resident Evil Ultimate Collection', 'بكج ريزدنت إيفل الشامل', 'bundles', 'steam', 95.000, 12.990, 4.9, 205, 'HORROR BUNDLE', false, true, false, 26, 13),
+
+    // SIMULATION (المحاكاة)
+    makeProduct('g1', 270880, 'American Truck Simulator', 'أمريكان تراك سيميوليتر', 'simulation', 'steam', 14.990, 4.990, 4.8, 88, 'SIMULATION'),
+    makeProduct('g19', 227300, 'Euro Truck Simulator 2', 'يورو تراك سيميوليتر 2', 'simulation', 'steam', 14.990, 3.990, 4.9, 275, 'BEST SELLER'),
+    makeProduct('g51', 1248130, 'Farming Simulator 22', 'فارمنج سيميوليتر 22', 'simulation', 'steam', 22.000, 5.990, 4.8, 142, 'SIMULATION'),
+    makeProduct('g52', 255710, 'Cities: Skylines', 'سيتيز: سكاي لاينز', 'simulation', 'steam', 19.000, 3.990, 4.9, 210, 'SIMULATION'),
+
+    // ACTION (ألعاب الأكشن)
+    makeProduct('g9', 1938090, 'Call of Duty: Modern Warfare II', 'كول أوف ديوتي: مودرن وارفير 2', 'action', 'steam', 49.000, 14.990, 4.6, 148, 'ACTION', true, true),
+    makeProduct('g47', 203160, 'Tomb Raider', 'تومب رايدر', 'action', 'steam', 12.000, 2.490, 4.9, 212, 'ADVENTURE'),
+    makeProduct('g53', 1593500, 'God of War', 'جود أوف وار (God of War)', 'action', 'steam', 35.000, 6.990, 5.0, 480, 'ACTION', true, true),
+    makeProduct('g54', 1245620, 'Elden Ring', 'إلدن رينج (Elden Ring)', 'action', 'steam', 42.000, 7.990, 5.0, 620, 'ACTION', true, true),
+    makeProduct('g55', 814380, 'Sekiro: Shadows Die Twice', 'سيكيرو: شادوز داي توايس', 'action', 'steam', 40.000, 5.490, 4.9, 310, 'ACTION'),
+    makeProduct('g56', 2358720, 'Black Myth: Wukong', 'بلاك ميث: ووكونج', 'action', 'steam', 45.000, 8.990, 5.0, 390, 'ACTION', true, true),
+    makeProduct('g71', 782330, 'DOOM Eternal', 'دوم إتيرنال (DOOM Eternal)', 'action', 'steam', 32.000, 3.990, 4.9, 310, 'ACTION'),
+
+    // ADVENTURE / STORY (ألعاب التختيم والمغامرات)
+    makeProduct('g29', 990080, 'Hogwarts Legacy', 'هوجورتس ليجاسي', 'adventure', 'steam', 38.900, 6.990, 4.9, 128, 'DELUXE EDITION', true, true),
+    makeProduct('g40', 1174180, 'Red Dead Redemption 2', 'ريد ديد ريدمبشن 2', 'adventure', 'steam', 43.420, 2.830, 5.0, 340, 'MASTERPIECE', true, true),
+    makeProduct('g57', 1888930, 'The Last of Us Part I', 'ذا لاست أوف أس بارت 1', 'adventure', 'steam', 44.000, 6.490, 4.9, 275, 'STORY'),
+    makeProduct('g58', 1817070, "Marvel's Spider-Man Remastered", 'سبايدر مان ريماسترد', 'adventure', 'steam', 42.000, 5.990, 4.9, 360, 'STORY'),
+    makeProduct('g66', 2215430, 'Ghost of Tsushima DIRECTOR’S CUT', 'شبح تسوشيما (Ghost of Tsushima)', 'adventure', 'steam', 42.000, 7.990, 5.0, 410, 'STORY', true, true),
+    makeProduct('g67', 1222140, 'Detroit: Become Human', 'ديترويت: بيكم هيومن', 'adventure', 'steam', 28.000, 3.990, 4.9, 320, 'STORY', false, true),
+    makeProduct('g68', 292030, 'The Witcher 3: Wild Hunt', 'ذا ويتشر 3: وايلد هانت', 'adventure', 'steam', 25.000, 2.990, 5.0, 590, 'MASTERPIECE'),
+    makeProduct('g72', 1659420, 'UNCHARTED: Legacy of Thieves Collection', 'أنشارتد: مجموعة إرث اللصوص', 'adventure', 'steam', 35.000, 4.990, 4.9, 215, 'STORY'),
+
+    // OPEN WORLD & SURVIVAL (سيرفايفل وعالم مفتوح)
+    makeProduct('g2', 2399830, 'ARK: Survival Ascended', 'آرك: سرفايفل أسينديد', 'open-world', 'steam', 32.000, 9.990, 4.5, 76, 'NEXT-GEN', false, false, true, 18, 10, { inStock: false }),
+    makeProduct('g3', 346110, 'ARK: Survival Evolved', 'آرك: سرفايفل إيفولفد', 'open-world', 'steam', 12.000, 3.990, 4.7, 134, 'SURVIVAL', false, false, true, 8, 4, { promoExpiresAt: pastDate(6) }),
+    makeProduct('g14', 1091500, 'Cyberpunk 2077', 'سايبربانك 2077', 'open-world', 'steam', 36.500, 4.950, 4.7, 164, 'PHANTOM READY', true, true),
+    makeProduct('g25', 271590, 'Grand Theft Auto V', 'جراند ثفت أوتو 5 (GTA V)', 'open-world', 'steam', 21.000, 5.490, 4.9, 512, 'PREMIUM ONLINE', false, true),
+    makeProduct('g42', 252490, 'Rust', 'رست (Rust)', 'open-world', 'steam', 28.000, 10.990, 4.7, 290, 'MULTIPLAYER'),
+    makeProduct('g44', 242760, 'The Forest', 'ذا فورست', 'open-world', 'steam', 15.000, 3.490, 4.8, 260, 'CO-OP HORROR'),
+    makeProduct('g69', 1259420, 'Days Gone', 'دايز جون (Days Gone)', 'open-world', 'steam', 35.000, 4.490, 4.8, 280, 'OPEN WORLD'),
+    makeProduct('g70', 1151640, 'Horizon Zero Dawn', 'هورايزن زيرو داون', 'open-world', 'steam', 35.000, 4.990, 4.8, 240, 'OPEN WORLD'),
+    makeProduct('g73', 1326470, 'Sons Of The Forest', 'سنز أوف ذا فورست', 'open-world', 'steam', 22.000, 4.490, 4.8, 260, 'CO-OP'),
+    makeProduct('g74', 1623730, 'Palworld', 'بال وورلد (Palworld)', 'open-world', 'steam', 22.000, 4.990, 4.8, 390, 'TRENDING'),
+
+    // RACING (سيارات وسباق)
+    makeProduct('g23', 1293830, 'Forza Horizon 4', 'فورزا هورايزون 4', 'racing', 'steam', 35.000, 6.990, 4.8, 174, 'RACING', true, true),
+    makeProduct('g59', 1551360, 'Forza Horizon 5', 'فورزا هورايزون 5', 'racing', 'steam', 42.000, 8.990, 4.9, 310, 'RACING', false, true),
+    makeProduct('g60', 244210, 'Assetto Corsa', 'أسيتو كورسا', 'racing', 'steam', 16.000, 3.990, 4.8, 195, 'RACING'),
+    makeProduct('g61', 284160, 'BeamNG.drive', 'بيم إن جي درايف', 'racing', 'steam', 19.000, 4.990, 4.9, 240, 'RACING'),
+
+    // SPORTS (ألعاب الرياضة)
+    makeProduct('g18', 2669320, 'EA SPORTS FC 25', 'فيفا EA SPORTS FC 25', 'sports', 'steam', 49.900, 13.990, 4.7, 230, 'SPORTS', true, true),
+    makeProduct('g62', 2195250, 'EA SPORTS FC 24', 'فيفا EA SPORTS FC 24', 'sports', 'steam', 39.900, 8.990, 4.7, 198, 'SPORTS'),
+
+    // HORROR & OTHER (ألعاب الرعب وأخرى)
+    makeProduct('g37', 3241660, 'R.E.P.O.', 'آر إي بي أو (R.E.P.O.)', 'horror-other', 'steam', 8.000, 3.490, 4.8, 91, 'TRENDING', false, true),
+    makeProduct('g50', 431960, 'Wallpaper Engine', 'وول بيبر إنجن', 'horror-other', 'steam', 4.500, 2.490, 5.0, 540, 'UTILITY'),
+    makeProduct('g63', 2050650, 'Resident Evil 4', 'ريزدنت إيفل 4 ريميك', 'horror-other', 'steam', 39.000, 6.490, 5.0, 385, 'HORROR', false, true),
+    makeProduct('g64', 1196590, 'Resident Evil Village', 'ريزدنت إيفل فيلج', 'horror-other', 'steam', 29.000, 4.990, 4.9, 270, 'HORROR'),
+    makeProduct('g65', 739630, 'Phasmophobia', 'فازموفوبيا', 'horror-other', 'steam', 14.000, 3.990, 4.8, 320, 'HORROR'),
+    makeProduct('g75', 1966720, 'Lethal Company', 'ليثال كومباني', 'horror-other', 'steam', 8.000, 2.990, 4.9, 430, 'CO-OP HORROR'),
+    makeProduct('g76', 238320, 'Outlast', 'أوت لاست (Outlast)', 'horror-other', 'steam', 12.000, 1.990, 4.8, 275, 'HORROR'),
+    makeProduct('g77', 424840, 'Little Nightmares', 'ليتل نايتميرز', 'horror-other', 'steam', 14.000, 2.490, 4.9, 220, 'HORROR'),
+    makeProduct('g78', 883710, 'Resident Evil 2 Remake', 'ريزدنت إيفل 2 ريميك', 'horror-other', 'steam', 28.000, 3.990, 4.9, 340, 'HORROR'),
+  ],
+  customers: [
+    {
+      id: 'owner-1',
+      name: 'Owner Admin',
+      email: 'owner.4games@secure-admin.jo',
+      password: '4G#Owner!2026$Secure',
+      role: 'admin',
+      isAdmin: true,
+      adminRole: 'Super Admin',
+      verified: true,
+      points: 50,
+      totalEarned: 50,
+      totalRedeemed: 0,
+      referralCode: '4G-OWNER',
+      referredBy: null,
+      referralRewarded: false,
+      status: 'active',
+      redeemedGames: [],
+      pointsHistory: [
+        { id: 'ph-init', type: 'bonus', label: 'رصيد ترحيبي لحساب المالك', amount: 50, date: new Date().toLocaleDateString() },
+      ],
+    },
+  ],
+  staff: [
+    { id: 's1', name: 'Owner Admin', email: 'owner.4games@secure-admin.jo', role: 'Super Admin', active: true },
+  ],
+  reviews: [
+    {
+      id: 'r1',
+      productId: 'g29',
+      productTitle: 'Hogwarts Legacy',
+      customerName: 'أحمد العلي',
+      customerEmail: 'ahmad@example.com',
+      rating: 5,
+      text: 'تسليم فوري حقيقي وأسعار خيالية! أنصح بالمتجر بشدة.',
+      date: '2026-12-20',
+      approved: true,
+    },
+  ],
+  supportChats: [
+    {
+      id: 'chat-demo',
+      customerEmail: 'ahmad@example.com',
+      customerName: 'أحمد العلي',
+      resolved: false,
+      messages: [
+        {
+          id: 'm1',
+          sender: 'customer',
+          text: 'السلام عليكم، هل لعبة Hogwarts Legacy متوفرة حالياً؟',
+          time: '12:00',
+        },
+        {
+          id: 'm2',
+          sender: 'admin',
+          text: 'وعليكم السلام! نعم متوفرة وتسليم فوري بعد تأكيد تحويل كليك.',
+          time: '12:02',
+        },
+      ],
+    },
+  ],
+  auditLog: [
+    { id: 'a1', time: '00:13', user: 'Owner Admin', action: 'Initialized 4GAMES STORE v11 Blue Navy Edition with all enhancements.' },
+  ],
+});
+
+// ============================================================================
+// MAIN APPLICATION COMPONENT
+// ============================================================================
+
+function App() {
+  const [db, setDb] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error('Failed to load store data', e);
+    }
+    return createInitialData();
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (e) {
+      console.error('Failed to save store data', e);
+    }
+  }, [db]);
+
+  const [currentUserEmail, setCurrentUserEmail] = useState(() => {
+    try { return localStorage.getItem(SESSION_KEY) || null; } catch { return null; }
+  });
+
+  useEffect(() => {
+    try {
+      if (currentUserEmail) localStorage.setItem(SESSION_KEY, currentUserEmail);
+      else localStorage.removeItem(SESSION_KEY);
+    } catch {}
+  }, [currentUserEmail]);
+
+  const [lang, setLang] = useState(db.settings.defaultLang || 'ar');
+  const [theme, setTheme] = useState('dark');
+  const isAr = lang === 'ar';
+  const isDark = theme === 'dark';
+
+  // Auth Gate State
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register' | 'otp'
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authConfirmPassword, setAuthConfirmPassword] = useState('');
+  const [authReferralCode, setAuthReferralCode] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [pendingRegistration, setPendingRegistration] = useState(null);
+  const [generatedOtp, setGeneratedOtp] = useState('');
+  const [otpInput, setOtpInput] = useState('');
+  const [gmailOtpToast, setGmailOtpToast] = useState(null);
+
+  // Navigation & UI State
+  const [view, setView] = useState('home');
+  const [adminTab, setAdminTab] = useState('overview');
+  const [cart, setCart] = useState([]);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [redeemPointsActive, setRedeemPointsActive] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [filterPlatform, setFilterPlatform] = useState('all');
+  const [filterUnder5, setFilterUnder5] = useState(false);
+  const [filterOfflineOnly, setFilterOfflineOnly] = useState(false);
+  const [sortBy, setSortBy] = useState('popular');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [miniCartToast, setMiniCartToast] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notification, setNotification] = useState(null);
+  const [policyModal, setPolicyModal] = useState(null);
+  const [copiedField, setCopiedField] = useState(null);
+
+  // CliQ Gateway & Credentials Modal
+  const [cliqGatewayOrder, setCliqGatewayOrder] = useState(null);
+  const [transferRefInput, setTransferRefInput] = useState('');
+  const [credentialsModalOrder, setCredentialsModalOrder] = useState(null);
+
+  // Admin State
+  const [adminGameSearch, setAdminGameSearch] = useState('');
+  const [adminGameStockFilter, setAdminGameStockFilter] = useState('all');
+  const [newGameTitle, setNewGameTitle] = useState('');
+  const [newGameCategory, setNewGameCategory] = useState('action');
+  const [newGamePrice, setNewGamePrice] = useState('9.99');
+  const [newGamePointsCost, setNewGamePointsCost] = useState('10');
+  const [newGameEarnPoints, setNewGameEarnPoints] = useState('5');
+  const [newGameImageUrl, setNewGameImageUrl] = useState('');
+  const [newGameAccEmail, setNewGameAccEmail] = useState('');
+  const [newGameAccPassword, setNewGameAccPassword] = useState('');
+  const [newGameAccName, setNewGameAccName] = useState('');
+
+  const [offerSearch, setOfferSearch] = useState('');
+  const [offerFilter, setOfferFilter] = useState('all');
+  const [offerGameId, setOfferGameId] = useState('g14');
+  const [offerPromoPrice, setOfferPromoPrice] = useState('3.99');
+  const [offerDurationHours, setOfferDurationHours] = useState('48');
+
+  const [newCouponCode, setNewCouponCode] = useState('');
+  const [newCouponType, setNewCouponType] = useState('percent');
+  const [newCouponValue, setNewCouponValue] = useState('10');
+  const [newCouponMinOrder, setNewCouponMinOrder] = useState('0');
+
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminRole, setNewAdminRole] = useState('Store Manager');
+
+  const [supportDrawerOpen, setSupportDrawerOpen] = useState(false);
+  const [customerChatInput, setCustomerChatInput] = useState('');
+  const [selectedChatEmail, setSelectedChatEmail] = useState(null);
+  const [adminChatInput, setAdminChatInput] = useState('');
+
+  const [reviewModalProduct, setReviewModalProduct] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewText, setReviewText] = useState('');
+
+  const currentUser = useMemo(() => {
+    if (!currentUserEmail) return null;
+    return db.customers.find((c) => c.email.toLowerCase() === currentUserEmail.toLowerCase()) || null;
+  }, [db.customers, currentUserEmail]);
+
+  const isAdminUser = Boolean(
+    currentUser && (currentUser.isAdmin || db.staff.some((s) => s.email.toLowerCase() === currentUser.email.toLowerCase() && s.active))
+  );
+
+  const featuredProducts = useMemo(() => db.products.filter((p) => p.featured), [db.products]);
+  const [featuredIdx, setFeaturedIdx] = useState(0);
+  useEffect(() => {
+    if (featuredProducts.length <= 1) return;
+    const id = setInterval(() => {
+      setFeaturedIdx((i) => (i + 1) % featuredProducts.length);
+    }, 5500);
+    return () => clearInterval(id);
+  }, [featuredProducts.length]);
+
+  const notify = (msg, type = 'success') => {
+    setNotification({ msg, type });
+    setTimeout(() => setNotification(null), 4000);
+  };
+
+  // Instant customer preview helper (120 PTS)
+  const enterCustomerPreview = () => {
+    const previewEmail = 'preview.gamer@4games.jo';
+    setDb((prev) => {
+      const exists = prev.customers.some((c) => c.email.toLowerCase() === previewEmail);
+      if (exists) return prev;
+      return {
+        ...prev,
+        customers: [
+          ...prev.customers,
+          {
+            id: 'preview-user',
+            name: 'حساب معاينة (نقاط تجريبية)',
+            email: previewEmail,
+            password: 'PreviewUser123!',
+            role: 'customer',
+            isAdmin: false,
+            adminRole: null,
+            verified: true,
+            points: 120,
+            totalEarned: 120,
+            totalRedeemed: 0,
+            referralCode: '4G-GAMER',
+            referredBy: null,
+            referralRewarded: false,
+            status: 'active',
+            redeemedGames: [],
+            pointsHistory: [
+              {
+                id: 'ph-preview',
+                type: 'bonus',
+                label: 'رصيد معاينة لتجربة الشراء بالنقاط',
+                amount: 120,
+                date: new Date().toLocaleDateString('en-CA'),
+              },
+            ],
+          },
+        ],
+      };
+    });
+    setCurrentUserEmail(previewEmail);
+    setView('home');
+    notify(isAr ? 'تم فتح المعاينة المباشرة مع 120 نقطة لتجربة الشراء بالنقاط!' : 'Preview opened with 120 PTS!');
+  };
+
+  const handleCopy = (text, fieldKey) => {
+    try {
+      navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    setCopiedField(fieldKey);
+    notify(isAr ? 'تم النسخ بنجاح!' : 'Copied to clipboard!');
+    setTimeout(() => setCopiedField(null), 2000);
+  };
+
+  const logAudit = (action, user = currentUser?.email || 'System') => {
+    const entry = {
+      id: 'a' + Date.now(),
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      user,
+      action,
+    };
+    setDb((prev) => ({ ...prev, auditLog: [entry, ...prev.auditLog].slice(0, 40) }));
+  };
+
+  const handleImageFileUpload = (file, onDone) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      if (e.target?.result) onDone(String(e.target.result));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Direct buy with points
+  const buyWithPoints = (product) => {
+    if (!currentUser || !product) return;
+    if (!product.inStock) {
+      notify(isAr ? 'هذه اللعبة غير متوفرة حالياً.' : 'This game is currently out of stock.', 'error');
+      return;
+    }
+    const cost = Math.max(1, Number(product.pointsCost) || 10);
+    const currentPts = Number(currentUser.points) || 0;
+    if (currentPts < cost) {
+      notify(
+        isAr
+          ? `رصيدك غير كافٍ! تحتاج ${cost} نقطة ولديك حالياً ${currentPts} نقطة.`
+          : `Insufficient points! You need ${cost} PTS (you have ${currentPts} PTS).`,
+        'error'
+      );
+      return;
+    }
+
+    const orderId = 'ORD-PTS-' + Math.floor(1000 + Math.random() * 9000);
+    const newOrder = {
+      id: orderId,
+      customerName: currentUser.name,
+      email: currentUser.email,
+      phone: '079',
+      country: 'Jordan',
+      transferRef: isAr ? `تم الشراء بالنقاط (${cost} نقطة)` : `Purchased with Points (${cost} PTS)`,
+      items: [
+        {
+          productId: product.id,
+          title: product.title,
+          titleAr: product.titleAr,
+          image: product.image,
+          price: 0,
+          qty: 1,
+          key: product.keys?.[0] || 'INSTANT-ACCESS',
+          accountEmail: product.accountEmail || '',
+          accountPassword: product.accountPassword || '',
+          accountName: product.accountName || `${product.title} Account`,
+        },
+      ],
+      subtotal: getEffectivePrice(product),
+      discount: getEffectivePrice(product),
+      total: 0,
+      pointsUsed: cost,
+      earnedPoints: 0,
+      paymentMethod: 'points',
+      status: 'paid',
+      createdAt: new Date().toISOString(),
+    };
+
+    const historyEntry = {
+      id: 'ph-' + Date.now(),
+      type: 'redeem',
+      label: isAr ? `شراء لعبة ${product.titleAr} بالنقاط` : `Purchased ${product.title} with points`,
+      amount: -cost,
+      date: new Date().toLocaleDateString('en-CA'),
+    };
+
+    setDb((prev) => ({
+      ...prev,
+      orders: [newOrder, ...prev.orders],
+      customers: prev.customers.map((c) =>
+        c.email.toLowerCase() === currentUser.email.toLowerCase()
+          ? {
+              ...c,
+              points: Math.max(0, (Number(c.points) || 0) - cost),
+              totalRedeemed: (Number(c.totalRedeemed) || 0) + cost,
+              redeemedGames: [
+                {
+                  id: product.id,
+                  orderId,
+                  title: product.title,
+                  titleAr: product.titleAr,
+                  pointsCost: cost,
+                  date: new Date().toLocaleDateString('en-CA'),
+                },
+                ...(c.redeemedGames || []),
+              ],
+              pointsHistory: [historyEntry, ...(c.pointsHistory || [])],
+            }
+          : c
+      ),
+    }));
+
+    setSelectedProduct(null);
+    setCredentialsModalOrder(newOrder);
+    logAudit(`Points purchase: ${currentUser.email} bought "${product.title}" for ${cost} PTS`);
+    notify(
+      isAr
+        ? `تم الشراء بالنقاط بنجاح! تم خصم ${cost} نقطة وتسليم بيانات حساب ${product.titleAr}.`
+        : `Purchased with points! ${cost} PTS deducted. Credentials unlocked!`,
+      'success'
+    );
+  };
+
+  // Auth handlers
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    setAuthError('');
+    const email = authEmail.trim().toLowerCase();
+    const pass = authPassword;
+
+    if (!isValidEmail(email)) {
+      setAuthError(isAr ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
+      return;
+    }
+    const user = db.customers.find((c) => c.email.toLowerCase() === email);
+    if (!user) {
+      setAuthError(isAr ? 'هذا البريد غير مسجل! يرجى إنشاء حساب جديد.' : 'Email not registered. Please register first.');
+      return;
+    }
+    if (user.password !== pass) {
+      setAuthError(isAr ? 'كلمة المرور غير صحيحة!' : 'Incorrect password!');
+      return;
+    }
+
+    const userIsAdmin = Boolean(
+      user.isAdmin || db.staff.some((s) => s.email.toLowerCase() === email && s.active)
+    );
+    setCurrentUserEmail(user.email);
+    setView(userIsAdmin ? 'admin' : 'home');
+    setAuthPassword('');
+    notify(isAr ? `مرحباً بعودتك يا ${user.name}!` : `Welcome back, ${user.name}!`);
+  };
+
+  const handleRegisterSubmit = (e) => {
+    e.preventDefault();
+    setAuthError('');
+    const name = authName.trim();
+    const email = authEmail.trim().toLowerCase();
+    const pass = authPassword;
+    const confirm = authConfirmPassword;
+
+    if (name.length < 2) {
+      setAuthError(isAr ? 'يرجى إدخال الاسم الكامل (حرفين على الأقل).' : 'Please enter your full name.');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setAuthError(isAr ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
+      return;
+    }
+    if (pass.length < 6) {
+      setAuthError(isAr ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Password must be at least 6 characters.');
+      return;
+    }
+    if (pass !== confirm) {
+      setAuthError(isAr ? 'كلمتا المرور غير متطابقتين!' : 'Passwords do not match!');
+      return;
+    }
+    if (db.customers.some((c) => c.email.toLowerCase() === email)) {
+      setAuthError(isAr ? 'هذا البريد مسجل مسبقاً! يرجى تسجيل الدخول.' : 'Email already registered.');
+      return;
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setGeneratedOtp(code);
+    setOtpInput('');
+    setPendingRegistration({
+      name,
+      email,
+      password: pass,
+      referredBy: authReferralCode.trim().toUpperCase() || null,
+    });
+    setAuthMode('otp');
+    setGmailOtpToast({ email, code });
+  };
+
+  const handleVerifyOtp = (e) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!pendingRegistration) {
+      setAuthMode('register');
+      return;
+    }
+    if (otpInput.trim() !== generatedOtp) {
+      setAuthError(
+        isAr
+          ? 'رمز التحقق (OTP) غير صحيح! لا يمكنك إنشاء الحساب إلا بالرمز المرسل إلى بريدك.'
+          : 'Invalid OTP code!'
+      );
+      return;
+    }
+
+    const myReferralCode = '4G-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    const newUser = {
+      id: 'cust-' + Date.now(),
+      name: pendingRegistration.name,
+      email: pendingRegistration.email,
+      password: pendingRegistration.password,
+      role: 'customer',
+      isAdmin: false,
+      adminRole: null,
+      verified: true,
+      points: 10,
+      totalEarned: 10,
+      totalRedeemed: 0,
+      referralCode: myReferralCode,
+      referredBy: pendingRegistration.referredBy,
+      referralRewarded: false,
+      status: 'active',
+      redeemedGames: [],
+      pointsHistory: [
+        {
+          id: 'ph-' + Date.now(),
+          type: 'bonus',
+          label: isAr ? 'هدية تفعيل الحساب' : 'Account Verification Bonus',
+          amount: 10,
+          date: new Date().toLocaleDateString(),
+        },
+      ],
+    };
+
+    setDb((prev) => ({ ...prev, customers: [...prev.customers, newUser] }));
+    setCurrentUserEmail(newUser.email);
+    setPendingRegistration(null);
+    setGeneratedOtp('');
+    setOtpInput('');
+    setGmailOtpToast(null);
+    setAuthName('');
+    setAuthPassword('');
+    setAuthConfirmPassword('');
+    setAuthReferralCode('');
+    setView('home');
+    notify(isAr ? 'تم تفعيل حسابك بنجاح وحصلت على 10 نقاط هدية!' : 'Account verified! You received 10 bonus points.');
+  };
+
+  const handleLogout = () => {
+    setCurrentUserEmail(null);
+    setView('home');
+    setAuthMode('login');
+    setAuthError('');
+    setAuthPassword('');
+    setSupportDrawerOpen(false);
+    notify(isAr ? 'تم تسجيل الخروج بنجاح.' : 'Signed out successfully.');
+  };
+
+  // Support chat
+  const currentCustomerChat = useMemo(() => {
+    if (!currentUser) return null;
+    return db.supportChats.find((c) => c.customerEmail.toLowerCase() === currentUser.email.toLowerCase()) || null;
+  }, [db.supportChats, currentUser]);
+
+  const sendCustomerMessage = (e) => {
+    e.preventDefault();
+    const text = customerChatInput.trim();
+    if (!text || !currentUser) return;
+    const msg = {
+      id: 'm-' + Date.now(),
+      sender: 'customer',
+      text,
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    setDb((prev) => {
+      const exists = prev.supportChats.some((c) => c.customerEmail.toLowerCase() === currentUser.email.toLowerCase());
+      if (exists) {
+        return {
+          ...prev,
+          supportChats: prev.supportChats.map((c) =>
+            c.customerEmail.toLowerCase() === currentUser.email.toLowerCase()
+              ? { ...c, resolved: false, messages: [...c.messages, msg] }
+              : c
+          ),
+        };
+      }
+      return {
+        ...prev,
+        supportChats: [
+          {
+            id: 'chat-' + Date.now(),
+            customerEmail: currentUser.email,
+            customerName: currentUser.name,
+            resolved: false,
+            messages: [msg],
+          },
+          ...prev.supportChats,
+        ],
+      };
+    });
+    setCustomerChatInput('');
+  };
+
+  const sendAdminMessage = (e) => {
+    e.preventDefault();
+    const text = adminChatInput.trim();
+    if (!text || !selectedChatEmail) return;
+    const msg = {
+      id: 'm-' + Date.now(),
+      sender: 'admin',
+      text,
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setDb((prev) => ({
+      ...prev,
+      supportChats: prev.supportChats.map((c) =>
+        c.customerEmail.toLowerCase() === selectedChatEmail.toLowerCase()
+          ? { ...c, messages: [...c.messages, msg] }
+          : c
+      ),
+    }));
+    setAdminChatInput('');
+  };
+
+  const toggleResolveChat = (email) => {
+    setDb((prev) => ({
+      ...prev,
+      supportChats: prev.supportChats.map((c) =>
+        c.customerEmail.toLowerCase() === email.toLowerCase() ? { ...c, resolved: !c.resolved } : c
+      ),
+    }));
+  };
+
+  // Reviews
+  const submitCustomerReview = (e) => {
+    e.preventDefault();
+    if (!reviewModalProduct || !currentUser || !reviewText.trim()) return;
+    const newRev = {
+      id: 'rev-' + Date.now(),
+      productId: reviewModalProduct.id || reviewModalProduct.productId,
+      productTitle: reviewModalProduct.title,
+      customerName: currentUser.name,
+      customerEmail: currentUser.email,
+      rating: reviewRating,
+      text: reviewText.trim(),
+      date: new Date().toLocaleDateString('en-CA'),
+      approved: true,
+    };
+    setDb((prev) => ({ ...prev, reviews: [newRev, ...prev.reviews] }));
+    setReviewModalProduct(null);
+    setReviewText('');
+    setReviewRating(5);
+    notify(isAr ? 'شكراً لك! تم نشر تقييمك بنجاح.' : 'Thank you! Your review has been posted.');
+  };
+
+  // Admin handlers
+  const handleAddGame = () => {
+    const title = newGameTitle.trim();
+    if (!title) {
+      notify(isAr ? 'أدخل اسم اللعبة أولاً!' : 'Enter game title first!', 'error');
+      return;
+    }
+    const price = Math.max(0, parseFloat(newGamePrice) || 9.99);
+    const ptsCost = Math.max(1, parseInt(newGamePointsCost, 10) || 10);
+    const ptsEarn = Math.max(0, parseInt(newGameEarnPoints, 10) || 5);
+    const newP = makeProduct(
+      'p' + Date.now(), 730, title, title, newGameCategory || 'horror-other', 'steam', price * 1.5, price, 5.0, 1,
+      'NEW', false, false, true, ptsCost, ptsEarn,
+      {
+        image: newGameImageUrl.trim() || resolveGameImageByTitle(title, 730),
+        accountEmail: newGameAccEmail.trim() || `acc.${Date.now().toString().slice(-4)}@4games.jo`,
+        accountPassword: newGameAccPassword || `4G@${Date.now().toString().slice(-4)}!`,
+        accountName: newGameAccName.trim() || `${title} Account`,
+        inStock: true,
+      }
+    );
+    setDb((prev) => ({ ...prev, products: [newP, ...prev.products] }));
+    setNewGameTitle('');
+    setNewGameImageUrl('');
+    setNewGameAccEmail('');
+    setNewGameAccPassword('');
+    setNewGameAccName('');
+    logAudit(`Added game "${title}"`);
+    notify(isAr ? 'تمت إضافة اللعبة والصورة وبيانات الحساب!' : 'Game added successfully!');
+  };
+
+  const updateProductField = (productId, field, value) => {
+    setDb((prev) => ({
+      ...prev,
+      products: prev.products.map((x) => (x.id === productId ? { ...x, [field]: value } : x)),
+    }));
+  };
+
+  const updateCliqSettings = (field, value) => {
+    setDb((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        cliq: { ...(prev.settings.cliq || {}), [field]: value },
+      },
+    }));
+  };
+
+  const updatePolicySettings = (field, value) => {
+    setDb((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        policies: { ...(prev.settings.policies || {}), [field]: value },
+      },
+    }));
+  };
+
+  const applyGameOffer = () => {
+    const target = db.products.find((p) => p.id === offerGameId);
+    if (!target) return;
+    const promo = Math.max(0, parseFloat(offerPromoPrice) || 0);
+    const hours = Math.max(1, parseInt(offerDurationHours, 10) || 24);
+    const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
+
+    setDb((prev) => ({
+      ...prev,
+      products: prev.products.map((p) =>
+        p.id === offerGameId ? { ...p, promoPrice: promo, promoExpiresAt: expiresAt, hotDeal: true } : p
+      ),
+    }));
+    logAudit(`Applied offer on "${target.title}": ${formatJOD(promo)} for ${hours}h`);
+    notify(isAr ? `تم تفعيل العرض على ${target.titleAr} لمدة ${hours} ساعة!` : `Offer applied to ${target.title}!`);
+  };
+
+  const removeGameOffer = (productId) => {
+    setDb((prev) => ({
+      ...prev,
+      products: prev.products.map((p) =>
+        p.id === productId ? { ...p, promoPrice: p.originalPrice, promoExpiresAt: null, hotDeal: false } : p
+      ),
+    }));
+    notify(isAr ? 'تم إلغاء العرض وإعادة السعر الأصلي.' : 'Offer removed.');
+  };
+
+  const addCoupon = () => {
+    const code = newCouponCode.trim().toUpperCase();
+    if (!code) {
+      notify(isAr ? 'أدخل كود الخصم أولاً!' : 'Enter coupon code!', 'error');
+      return;
+    }
+    if (db.coupons.some((c) => c.code.toUpperCase() === code)) {
+      notify(isAr ? 'هذا الكود موجود مسبقاً!' : 'Coupon code already exists!', 'error');
+      return;
+    }
+    const newC = {
+      id: 'c-' + Date.now(),
+      code,
+      type: newCouponType,
+      value: Math.max(0.1, parseFloat(newCouponValue) || 10),
+      minOrder: Math.max(0, parseFloat(newCouponMinOrder) || 0),
+      active: true,
+    };
+    setDb((prev) => ({ ...prev, coupons: [newC, ...prev.coupons] }));
+    setNewCouponCode('');
+    logAudit(`Created secret coupon "${code}"`);
+    notify(isAr ? `تم إنشاء كود الخصم السري ${code}!` : `Secret coupon ${code} created!`);
+  };
+
+  const toggleCouponActive = (id) => {
+    setDb((prev) => ({
+      ...prev,
+      coupons: prev.coupons.map((c) => (c.id === id ? { ...c, active: !c.active } : c)),
+    }));
+  };
+
+  const deleteCoupon = (id) => {
+    setDb((prev) => ({ ...prev, coupons: prev.coupons.filter((c) => c.id !== id) }));
+    notify(isAr ? 'تم حذف كود الخصم.' : 'Coupon deleted.');
+  };
+
+  // Accept / Reject CliQ order WITH anti-abuse referral bonus payout on first accepted order
+  const verifyOrderPayment = (orderId, action = 'accept') => {
+    const newStatus = action === 'accept' ? 'paid' : 'rejected';
+    const acceptedOrder = db.orders.find((o) => o.id === orderId);
+    const buyer = db.customers.find((c) => c.email.toLowerCase() === acceptedOrder?.email?.toLowerCase());
+    const bonusPts = db.loyalty.referralBonusPoints || 10;
+
+    setDb((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, status: newStatus, verifiedAt: new Date().toISOString() } : o
+      ),
+      customers:
+        action === 'accept' && buyer && buyer.referredBy && !buyer.referralRewarded
+          ? prev.customers.map((c) => {
+              if (c.email.toLowerCase() === buyer.email.toLowerCase()) {
+                return { ...c, referralRewarded: true };
+              }
+              if ((c.referralCode || '').toUpperCase() === buyer.referredBy.toUpperCase()) {
+                return {
+                  ...c,
+                  points: (c.points || 0) + bonusPts,
+                  totalEarned: (c.totalEarned || 0) + bonusPts,
+                  pointsHistory: [
+                    {
+                      id: 'ph-ref-' + Date.now(),
+                      type: 'bonus',
+                      label: isAr ? `مكافأة دعوة صديق (${buyer.name})` : `Referral bonus (${buyer.name})`,
+                      amount: bonusPts,
+                      date: new Date().toLocaleDateString('en-CA'),
+                    },
+                    ...(c.pointsHistory || []),
+                  ],
+                };
+              }
+              return c;
+            })
+          : prev.customers,
+    }));
+
+    setCliqGatewayOrder((prev) => (prev && prev.id === orderId ? { ...prev, status: newStatus } : prev));
+    logAudit(`${action === 'accept' ? 'Accepted' : 'Rejected'} CliQ payment for ${orderId}`);
+    notify(
+      action === 'accept'
+        ? (isAr ? `تم قبول الطلب ${orderId} وفك قفل بيانات الحساب!` : `Order ${orderId} accepted & unlocked!`)
+        : (isAr ? `تم رفض الطلب ${orderId}.` : `Order ${orderId} rejected.`),
+      action === 'accept' ? 'success' : 'error'
+    );
+  };
+
+  const submitTransferRef = () => {
+    if (!cliqGatewayOrder || !transferRefInput.trim()) {
+      notify(isAr ? 'يرجى إدخال رقم الحوالة أو اسم المحوّل أولاً.' : 'Enter transfer reference or sender name.', 'error');
+      return;
+    }
+    setDb((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === cliqGatewayOrder.id ? { ...o, transferRef: transferRefInput.trim() } : o
+      ),
+    }));
+    setCliqGatewayOrder((prev) => ({ ...prev, transferRef: transferRefInput.trim() }));
+    setTransferRefInput('');
+    notify(isAr ? 'تم إرسال إشعار التحويل للإدارة! انتظر القبول.' : 'Transfer reference sent for admin review!');
+  };
+
+  const promoteCustomerToAdmin = () => {
+    const email = newAdminEmail.trim().toLowerCase();
+    if (!isValidEmail(email)) {
+      notify(isAr ? 'أدخل بريداً إلكترونياً صحيحاً!' : 'Enter a valid email!', 'error');
+      return;
+    }
+    const targetCust = db.customers.find((c) => c.email.toLowerCase() === email);
+    if (!targetCust) {
+      notify(isAr ? 'هذا البريد غير مسجل كعميل بعد!' : 'This email is not registered yet!', 'error');
+      return;
+    }
+    setDb((prev) => ({
+      ...prev,
+      customers: prev.customers.map((c) =>
+        c.email.toLowerCase() === email ? { ...c, isAdmin: true, adminRole: newAdminRole } : c
+      ),
+      staff: prev.staff.some((s) => s.email.toLowerCase() === email)
+        ? prev.staff.map((s) => (s.email.toLowerCase() === email ? { ...s, role: newAdminRole, active: true } : s))
+        : [...prev.staff, { id: 's-' + Date.now(), name: targetCust.name, email, role: newAdminRole, active: true }],
+    }));
+    logAudit(`Promoted customer ${email} to ${newAdminRole}`);
+    setNewAdminEmail('');
+    notify(isAr ? `تمت ترقية ${email} إلى ${newAdminRole}!` : `Promoted ${email} to ${newAdminRole}!`);
+  };
+
+  // Cart calculations
+  const cartSummary = useMemo(() => {
+    const expanded = [];
+    let subtotal = 0;
+    let earnedPoints = 0;
+
+    cart.forEach((item) => {
+      const product = db.products.find((p) => p.id === item.productId);
+      if (!product) return;
+      const unitPrice = getEffectivePrice(product);
+      subtotal += unitPrice * item.qty;
+      earnedPoints += (Number(product.earnPoints) || 0) * item.qty;
+      for (let i = 0; i < item.qty; i++) {
+        expanded.push({
+          id: product.id,
+          price: unitPrice,
+          eligible: db.popup.enabled && db.popup.eligibleProductIds.includes(product.id),
+        });
+      }
+    });
+
+    const eligibleItems = expanded.filter((e) => e.eligible).sort((a, b) => a.price - b.price);
+    const freeCount = Math.floor(eligibleItems.length / 3);
+    let b2g1Discount = 0;
+    for (let i = 0; i < freeCount; i++) b2g1Discount += eligibleItems[i].price;
+
+    const afterB2G1 = Math.max(0, subtotal - b2g1Discount);
+    let couponDiscount = 0;
+    if (appliedCoupon && appliedCoupon.active && afterB2G1 >= (appliedCoupon.minOrder || 0)) {
+      couponDiscount =
+        appliedCoupon.type === 'percent'
+          ? (afterB2G1 * appliedCoupon.value) / 100
+          : Math.min(afterB2G1, appliedCoupon.value);
+    }
+
+    const afterCoupon = Math.max(0, afterB2G1 - couponDiscount);
+    let loyaltyDiscount = 0;
+    let pointsUsed = 0;
+    if (redeemPointsActive && currentUser && db.loyalty.enabled && currentUser.points >= db.loyalty.minRedeemPoints) {
+      const maxVal = currentUser.points * db.loyalty.pointValueJod;
+      loyaltyDiscount = Math.min(afterCoupon, maxVal);
+      pointsUsed = Math.ceil(loyaltyDiscount / db.loyalty.pointValueJod);
+    }
+
+    return {
+      itemCount: cart.reduce((acc, i) => acc + i.qty, 0),
+      subtotal,
+      freeCount,
+      b2g1Discount,
+      couponDiscount,
+      loyaltyDiscount,
+      pointsUsed,
+      total: Math.max(0, afterCoupon - loyaltyDiscount),
+      earnedPoints: db.loyalty.enabled ? earnedPoints : 0,
+    };
+  }, [cart, db.products, db.popup, appliedCoupon, redeemPointsActive, db.loyalty, currentUser]);
+
+  const addToCart = (product) => {
+    if (!product.inStock) {
+      notify(isAr ? 'هذه اللعبة غير متوفرة حالياً (نفذت الكمية).' : 'This game is currently out of stock.', 'error');
+      return;
+    }
+    setCart((prev) => {
+      const existing = prev.find((i) => i.productId === product.id);
+      if (existing) return prev.map((i) => (i.productId === product.id ? { ...i, qty: i.qty + 1 } : i));
+      return [...prev, { productId: product.id, qty: 1 }];
+    });
+    setMiniCartToast(product);
+    setTimeout(() => setMiniCartToast(null), 4000);
+  };
+
+  const updateCartQty = (productId, delta) => {
+    setCart((prev) =>
+      prev.map((i) => (i.productId === productId ? { ...i, qty: Math.max(0, i.qty + delta) } : i)).filter((i) => i.qty > 0)
+    );
+  };
+
+  const applyCoupon = () => {
+    const code = couponInput.trim().toUpperCase();
+    const found = db.coupons.find((c) => c.code.toUpperCase() === code);
+    if (!found) {
+      notify(isAr ? 'كود الخصم غير صحيح!' : 'Invalid coupon code!', 'error');
+      return;
+    }
+    if (!found.active) {
+      notify(isAr ? 'هذا الكود مغلق حالياً وغير مفعل.' : 'This coupon is currently disabled.', 'error');
+      return;
+    }
+    if (cartSummary.subtotal < (found.minOrder || 0)) {
+      notify(isAr ? `الحد الأدنى لاستخدام هذا الكود هو ${formatJOD(found.minOrder)}` : `Minimum order: ${formatJOD(found.minOrder)}`, 'error');
+      return;
+    }
+    setAppliedCoupon(found);
+    notify(isAr ? `تم تطبيق كود الخصم ${found.code}!` : `Coupon ${found.code} applied!`);
+  };
+
+  const completeOrder = () => {
+    if (!currentUser || cart.length === 0) return;
+    const isPaidByPoints = cartSummary.total === 0 && (redeemPointsActive || cartSummary.pointsUsed > 0);
+    const isPaidPurchase = cartSummary.total > 0;
+    const orderId = (isPaidByPoints ? 'ORD-PTS-' : 'ORD-4G-') + Math.floor(1000 + Math.random() * 9000);
+
+    const items = cart.map((i) => {
+      const p = db.products.find((pr) => pr.id === i.productId);
+      return {
+        productId: p.id,
+        title: p.title,
+        titleAr: p.titleAr,
+        image: p.image,
+        price: getEffectivePrice(p),
+        qty: i.qty,
+        key: p.keys?.[0] || 'INSTANT-ACCESS',
+        accountEmail: p.accountEmail || '',
+        accountPassword: p.accountPassword || '',
+        accountName: p.accountName || `${p.title} Account`,
+      };
+    });
+
+    const newOrder = {
+      id: orderId,
+      customerName: currentUser.name,
+      email: currentUser.email,
+      phone: '079',
+      country: 'Jordan',
+      transferRef: isPaidByPoints ? (isAr ? `مدفوع بالكامل بالنقاط (${cartSummary.pointsUsed} نقطة)` : `Paid with Points (${cartSummary.pointsUsed} PTS)`) : '',
+      items,
+      subtotal: cartSummary.subtotal,
+      discount: cartSummary.b2g1Discount + cartSummary.couponDiscount + cartSummary.loyaltyDiscount,
+      total: cartSummary.total,
+      pointsUsed: cartSummary.pointsUsed,
+      earnedPoints: cartSummary.earnedPoints,
+      paymentMethod: isPaidPurchase ? 'cliq' : 'points',
+      status: isPaidPurchase ? 'pending_cliq' : 'paid',
+      createdAt: new Date().toISOString(),
+    };
+
+    const newHistoryEntries = [];
+    if (cartSummary.pointsUsed > 0) {
+      newHistoryEntries.push({
+        id: 'ph-use-' + Date.now(),
+        type: 'redeem',
+        label: isAr ? `استخدام نقاط في الطلب ${orderId}` : `Redeemed points for order ${orderId}`,
+        amount: -cartSummary.pointsUsed,
+        date: new Date().toLocaleDateString('en-CA'),
+      });
+    }
+    if (cartSummary.earnedPoints > 0 && isPaidPurchase) {
+      newHistoryEntries.push({
+        id: 'ph-earn-' + (Date.now() + 1),
+        type: 'earn',
+        label: isAr ? `نقاط مكتسبة من الطلب ${orderId}` : `Earned from order ${orderId}`,
+        amount: cartSummary.earnedPoints,
+        date: new Date().toLocaleDateString('en-CA'),
+      });
+    }
+
+    setDb((prev) => ({
+      ...prev,
+      orders: [newOrder, ...prev.orders],
+      customers: prev.customers.map((c) =>
+        c.email.toLowerCase() === currentUser.email.toLowerCase()
+          ? {
+              ...c,
+              points: Math.max(0, c.points - cartSummary.pointsUsed + (isPaidPurchase ? cartSummary.earnedPoints : 0)),
+              totalEarned: (c.totalEarned || 0) + (isPaidPurchase ? cartSummary.earnedPoints : 0),
+              totalRedeemed: (c.totalRedeemed || 0) + cartSummary.pointsUsed,
+              pointsHistory: [...newHistoryEntries, ...(c.pointsHistory || [])],
+            }
+          : c
+      ),
+    }));
+
+    setCart([]);
+    setAppliedCoupon(null);
+    setRedeemPointsActive(false);
+
+    if (isPaidPurchase) {
+      setCliqGatewayOrder(newOrder);
+      notify(isAr ? 'تم إنشاء الطلب! حوّل عبر CliQ وأرسل رقم الحوالة لمراجعتها.' : 'Order created. Complete CliQ transfer.');
+    } else {
+      setCredentialsModalOrder(newOrder);
+      notify(isAr ? 'تم الشراء بالنقاط بنجاح! تم فتح بيانات حساب لعبتك.' : 'Purchase with points successful! Credentials unlocked!');
+    }
+  };
+
+  const filteredProducts = useMemo(() => {
+    let list = [...db.products];
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter((p) => p.title.toLowerCase().includes(q) || p.titleAr.toLowerCase().includes(q));
+    }
+    if (filterCategory !== 'all') list = list.filter((p) => p.category === filterCategory);
+    if (filterPlatform !== 'all') list = list.filter((p) => (p.platform || 'steam').toLowerCase() === filterPlatform.toLowerCase());
+    if (filterUnder5) list = list.filter((p) => getEffectivePrice(p) <= 5);
+    if (filterOfflineOnly) list = list.filter((p) => p.category === 'adventure' || p.badge === 'STORY' || p.badge === 'MASTERPIECE');
+    switch (sortBy) {
+      case 'price_asc': list.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b)); break;
+      case 'price_desc': list.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a)); break;
+      case 'discount': list.sort((a, b) => getDiscountPct(b) - getDiscountPct(a)); break;
+      default: list.sort((a, b) => b.reviewsCount - a.reviewsCount);
+    }
+    return list;
+  }, [db.products, searchQuery, filterCategory, filterPlatform, filterUnder5, filterOfflineOnly, sortBy]);
+
+  const userOrders = useMemo(() => {
+    if (!currentUser) return [];
+    return db.orders.filter((o) => (o.email || '').toLowerCase() === currentUser.email.toLowerCase());
+  }, [db.orders, currentUser]);
+
+  const recentPurchase = db.orders[0] || null;
+
+  const cliqCfg = db.settings.cliq || {
+    cliqAlias: '4GAMESJO',
+    cliqBankName: 'Arab Bank / Jordan',
+    cliqRedirectUrl: 'https://www.cliq.jo',
+    cliqInstructionsAr: 'حوّل المبلغ عبر تطبيق البنك (CliQ).',
+    cliqInstructionsEn: 'Transfer the amount via CliQ.',
+  };
+
+  const bgMain = isDark ? 'bg-[#050C1A] text-white' : 'bg-slate-50 text-slate-900';
+  const bgCard = isDark ? 'bg-[#0A162E] border-[#2563EB]/25 text-white' : 'bg-white border-slate-200 text-slate-900';
+  const bgHeader = isDark ? 'bg-[#050C1A]/90 border-[#2563EB]/25' : 'bg-white/95 border-slate-200';
+  const textMuted = isDark ? 'text-[#94A3B8]' : 'text-slate-600';
+  const inputCls = isDark
+    ? 'border-[#2563EB]/30 bg-[#050C1A] text-white placeholder-[#94A3B8]'
+    : 'border-slate-300 bg-slate-50 text-slate-900 placeholder-slate-400';
+
+  const globalStyles = `
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap');
+    body { font-family: 'Cairo', 'Rajdhani', sans-serif; }
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(25px, -25px) scale(1.08); }
+    }
+    .bg-animated-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      animation: floatGlow 16s ease-in-out infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(${isAr ? '50%' : '-50%'}); }
+    }
+    .animate-marquee { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-animated-orb, .animate-marquee {
+        animation: none !important;
+      }
+    }
+  `;
+
+  // ============================================================================
+  // 1. AUTH GATE
+  // ============================================================================
+  if (!currentUser) {
+    return (
+      <div dir={isAr ? 'rtl' : 'ltr'} className={`relative flex min-h-screen flex-col transition-colors duration-300 ${bgMain}`}>
+        <style>{globalStyles}</style>
+
+        {isDark && (
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div className="bg-animated-orb -top-24 -start-24 h-96 w-96 bg-[#2563EB]" />
+            <div className="bg-animated-orb bottom-10 -end-24 h-80 w-80 bg-[#3B82F6]" style={{ animationDelay: '-5s' }} />
+          </div>
+        )}
+
+        {gmailOtpToast && (
+          <div className="fixed start-1/2 top-4 z-50 w-[92%] max-w-md -translate-x-1/2 rounded-2xl border border-emerald-500/50 bg-[#0A162E] p-4 text-white shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-black text-emerald-400">
+                <Mail className="h-4 w-4" />
+                {isAr ? 'محاكاة بريد Gmail الوارد' : 'Simulated Gmail Inbox'}
+              </div>
+              <button onClick={() => setGmailOtpToast(null)} className="text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <p className="mt-1 text-xs text-slate-300">{isAr ? `إلى: ${gmailOtpToast.email}` : `To: ${gmailOtpToast.email}`}</p>
+            <p className="mt-2 text-xs">{isAr ? 'رمز تأكيد حسابك في 4GAMES STORE هو:' : 'Your 4GAMES STORE verification code is:'}</p>
+            <p className="mt-1 font-mono text-2xl font-black tracking-[0.25em] text-[#60A5FA]">{gmailOtpToast.code}</p>
+          </div>
+        )}
+
+        <div className="relative z-10 flex items-center justify-between px-6 py-4">
+          <BrandLogo size="sm" customLogo={db.settings.customLogo} />
+          <div className="flex items-center gap-2">
+            <button onClick={() => setTheme(isDark ? 'light' : 'dark')} className={`rounded-xl border p-2 ${bgCard}`}>
+              {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button onClick={() => setLang(isAr ? 'en' : 'ar')} className={`flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-bold ${bgCard}`}>
+              <Globe className="h-3.5 w-3.5 text-[#3B82F6]" /> {isAr ? 'EN' : 'عربي'}
+            </button>
+          </div>
+        </div>
+
+        <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
+          <div className={`w-full max-w-md rounded-3xl border p-7 shadow-2xl sm:p-9 ${bgCard}`}>
+            <div className="mb-6 text-center">
+              <BrandLogo size="lg" customLogo={db.settings.customLogo} />
+              <h1 className="mt-4 text-2xl font-black">
+                {authMode === 'login'
+                  ? (isAr ? 'تسجيل الدخول إلى 4GAMES' : 'Sign In to 4GAMES')
+                  : authMode === 'register'
+                  ? (isAr ? 'إنشاء حساب عميل جديد' : 'Create Customer Account')
+                  : (isAr ? 'تأكيد البريد الإلكتروني (OTP)' : 'Verify Email (OTP)')}
+              </h1>
+              <p className={`mt-1 text-xs ${textMuted}`}>
+                {authMode === 'otp'
+                  ? (isAr ? 'أدخل رمز التحقق المرسل إلى بريدك الإلكتروني بدقة' : 'Enter the exact 6-digit code sent to your email')
+                  : (isAr ? 'اكتشف أقوى ألعاب PC وبكجات ستيم بأفضل الأسعار' : 'Discover the best PC games & Steam bundles')}
+              </p>
+            </div>
+
+            {authError && (
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs font-bold text-red-400">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            {authMode === 'login' && (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <label className={`mb-1 block text-xs font-bold ${textMuted}`}>{isAr ? 'البريد الإلكتروني' : 'Email'}</label>
+                  <input type="email" required value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="name@example.com" className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                </div>
+                <div>
+                  <label className={`mb-1 block text-xs font-bold ${textMuted}`}>{isAr ? 'كلمة المرور' : 'Password'}</label>
+                  <input type="password" required value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="••••••" className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                </div>
+                <button type="submit" className="w-full rounded-xl bg-[#2563EB] py-3 text-sm font-black text-white shadow-lg hover:bg-[#3B82F6]">
+                  {isAr ? 'تسجيل الدخول' : 'Sign In'}
+                </button>
+                <button
+                  type="button"
+                  onClick={enterCustomerPreview}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 py-3 text-xs font-black text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
+                >
+                  <Zap className="h-4 w-4" />
+                  {isAr ? 'معاينة فورية للموقع (120 نقطة للتجربة)' : 'Instant Store Preview (120 PTS)'}
+                </button>
+                <p className={`pt-2 text-center text-xs ${textMuted}`}>
+                  {isAr ? 'ليس لديك حساب؟' : "Don't have an account?"}{' '}
+                  <button type="button" onClick={() => { setAuthMode('register'); setAuthError(''); }} className="font-black text-[#3B82F6] hover:underline">
+                    {isAr ? 'إنشاء حساب جديد' : 'Register Now'}
+                  </button>
+                </p>
+              </form>
+            )}
+
+            {authMode === 'register' && (
+              <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+                <input type="text" required value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder={isAr ? 'الاسم الكامل' : 'Full Name'} className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                <input type="email" required value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder={isAr ? 'البريد الإلكتروني (Gmail)' : 'Email Address'} className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                <input type="password" required value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder={isAr ? 'كلمة المرور (6 أحرف+)' : 'Password (6+ chars)'} className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                <input type="password" required value={authConfirmPassword} onChange={(e) => setAuthConfirmPassword(e.target.value)} placeholder={isAr ? 'تأكيد كلمة المرور' : 'Confirm Password'} className={`w-full rounded-xl border px-4 py-2.5 text-sm ${inputCls}`} />
+                <input type="text" value={authReferralCode} onChange={(e) => setAuthReferralCode(e.target.value)} placeholder={isAr ? 'كود دعوة صديق (اختياري)' : 'Referral Code (Optional)'} className={`w-full rounded-xl border px-4 py-2.5 text-sm uppercase ${inputCls}`} />
+                <button type="submit" className="w-full rounded-xl bg-[#2563EB] py-3 text-sm font-black text-white hover:bg-[#3B82F6]">
+                  {isAr ? 'إرسال رمز التحقق (OTP) إلى الإيميل' : 'Send OTP Code'}
+                </button>
+                <p className={`pt-2 text-center text-xs ${textMuted}`}>
+                  {isAr ? 'لديك حساب؟' : 'Already registered?'}{' '}
+                  <button type="button" onClick={() => { setAuthMode('login'); setAuthError(''); }} className="font-black text-[#3B82F6] hover:underline">
+                    {isAr ? 'تسجيل الدخول' : 'Sign In'}
+                  </button>
+                </p>
+              </form>
+            )}
+
+            {authMode === 'otp' && (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center text-xs font-bold text-amber-300">
+                  {isAr ? `تم إرسال رمز التحقق إلى: ${pendingRegistration?.email}` : `Verification code sent to: ${pendingRegistration?.email}`}
+                </div>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={otpInput}
+                  onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
+                  placeholder="000000"
+                  className={`w-full rounded-xl border px-4 py-3 text-center font-mono text-2xl font-black tracking-[0.3em] ${inputCls}`}
+                />
+                <button type="submit" className="w-full rounded-xl bg-[#2563EB] py-3 text-sm font-black text-white hover:bg-[#3B82F6]">
+                  {isAr ? 'تأكيد الرمز وتفعيل الحساب' : 'Verify & Activate'}
+                </button>
+                <button type="button" onClick={() => { setAuthMode('register'); setAuthError(''); }} className={`w-full text-center text-xs font-bold ${textMuted}`}>
+                  {isAr ? '← العودة لتعديل الإيميل' : '← Edit Email'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // 2. GAME CARD COMPONENT
+  // ============================================================================
+  const renderGameCard = (product) => {
+    const eff = getEffectivePrice(product);
+    const disc = getDiscountPct(product);
+    const outOfStock = !product.inStock;
+    const canAffordPoints = (Number(currentUser.points) || 0) >= (Number(product.pointsCost) || 0);
+
+    return (
+      <div key={product.id} className={`group relative flex flex-col overflow-hidden rounded-2xl border shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-[#3B82F6] ${bgCard}`}>
+        <div onClick={() => setSelectedProduct(product)} className="relative h-44 cursor-pointer overflow-hidden bg-[#050C1A]">
+          <GameCover src={product.image} alt={isAr ? product.titleAr : product.title} titleForLookup={product.title} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A162E]/90 via-transparent to-[#050C1A]/40" />
+          <div className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+            <span className={`rounded-lg px-2.5 py-1 text-[10px] font-black text-white ${outOfStock ? 'bg-red-600' : 'bg-[#050C1A]/80 backdrop-blur-md'}`}>
+              {outOfStock ? (isAr ? 'نفذت الكمية' : 'OUT OF STOCK') : (isAr ? 'متوفر' : 'IN STOCK')}
+            </span>
+            {disc > 0 && !outOfStock && (
+              <span className="rounded-lg bg-[#2563EB] px-2.5 py-1 text-xs font-black text-white shadow-md">-{disc}%</span>
+            )}
+          </div>
+          <div className="absolute inset-x-3 bottom-2 z-10 flex items-center justify-between gap-1">
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/90 px-2 py-0.5 text-[10px] font-black text-white">+{product.earnPoints || 0} {isAr ? 'نقطة' : 'PTS'}</span>
+            <span className="inline-flex items-center gap-1 rounded bg-amber-400/95 px-2 py-0.5 text-[10px] font-black text-slate-900"><Award className="h-3 w-3" /> {product.pointsCost}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col p-4">
+          <h3 onClick={() => setSelectedProduct(product)} className="mb-1.5 line-clamp-1 cursor-pointer text-base font-extrabold hover:text-[#3B82F6]">
+            {isAr ? product.titleAr : product.title}
+          </h3>
+          <div className={`mb-3 flex items-center justify-between text-xs ${textMuted}`}>
+            <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-[#3B82F6] text-[#3B82F6]" /> <strong>{product.rating}</strong> ({product.reviewsCount})</span>
+            <span className="flex items-center gap-1 text-[#3B82F6]"><Zap className="h-3 w-3" /> {isAr ? 'تسليم فوري' : 'Instant'}</span>
+          </div>
+          <div className="mb-3 mt-auto flex items-baseline gap-2">
+            <span className="text-lg font-black">{eff === 0 ? (isAr ? 'مجانية' : 'FREE') : formatJOD(eff)}</span>
+            {disc > 0 && <span className={`text-xs line-through ${textMuted}`}>{formatJOD(product.originalPrice)}</span>}
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-2">
+              <button
+                onClick={() => addToCart(product)}
+                disabled={outOfStock}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                  outOfStock ? 'cursor-not-allowed bg-slate-500/30 text-slate-400' : 'bg-[#2563EB] text-white hover:bg-[#3B82F6]'
+                }`}
+              >
+                <ShoppingCart className="h-3.5 w-3.5" />
+                {outOfStock ? (isAr ? 'غير متوفر' : 'Unavailable') : (isAr ? 'أضف للسلة' : 'Add to Cart')}
+              </button>
+              <button onClick={() => setSelectedProduct(product)} className={`rounded-xl border px-3 py-2 text-xs font-bold ${bgCard}`}>
+                <Eye className="h-4 w-4" />
+              </button>
+            </div>
+            <button
+              onClick={() => buyWithPoints(product)}
+              disabled={outOfStock}
+              className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black transition ${
+                outOfStock
+                  ? 'cursor-not-allowed border-slate-500/20 bg-slate-500/10 text-slate-400'
+                  : canAffordPoints
+                  ? 'border-amber-400/60 bg-amber-500/15 text-amber-400 hover:bg-amber-500 hover:text-slate-950'
+                  : 'border-slate-500/30 bg-slate-500/10 text-slate-400 hover:border-amber-500/40'
+              }`}
+            >
+              <Award className="h-3.5 w-3.5" />
+              {isAr ? `شراء بالنقاط (${product.pointsCost} نقطة)` : `Buy with Points (${product.pointsCost} PTS)`}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ============================================================================
+  // 3. ADMIN DASHBOARD
+  // ============================================================================
+  const renderAdminDashboard = () => {
+    if (!isAdminUser) {
+      return (
+        <div className="mx-auto flex min-h-[75vh] max-w-md flex-col justify-center px-4 py-12">
+          <div className={`rounded-3xl border p-8 text-center shadow-2xl ${bgCard}`}>
+            <Shield className="mx-auto h-14 w-14 text-red-400" />
+            <h2 className="mt-4 text-2xl font-black">{isAr ? 'غير مصرح بالدخول' : 'Access Denied'}</h2>
+            <p className={`mt-2 text-sm ${textMuted}`}>{isAr ? 'هذا القسم مخصص للإداريين فقط.' : 'Admins only.'}</p>
+            <button onClick={() => setView('home')} className="mt-6 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white">{isAr ? 'العودة للمتجر' : 'Back'}</button>
+          </div>
+        </div>
+      );
+    }
+
+    const totalRevenue = db.orders.reduce((s, o) => s + (o.status === 'paid' || o.status === 'completed' ? o.total : 0), 0);
+    const pendingCount = db.orders.filter((o) => o.status === 'pending_cliq').length;
+
+    const tabs = [
+      { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview', icon: BarChart3 },
+      { id: 'products', label: isAr ? 'الألعاب والصور والحسابات' : 'Games & Images', icon: Package },
+      { id: 'offers', label: isAr ? 'إدارة العروض' : 'Offers Manager', icon: Flame },
+      { id: 'coupons', label: isAr ? 'أكواد الخصم السرية' : 'Secret Coupons', icon: Tag },
+      { id: 'orders', label: isAr ? `الطلبات (${pendingCount})` : `Orders (${pendingCount})`, icon: ShoppingCart },
+      { id: 'chat', label: isAr ? 'شات الدعم الفني' : 'Support Chat', icon: MessageSquare },
+      { id: 'reviews', label: isAr ? 'التقييمات' : 'Reviews', icon: Star },
+      { id: 'cliq', label: isAr ? 'إعدادات الكليك' : 'CliQ Settings', icon: KeyRound },
+      { id: 'staff', label: isAr ? 'الإداريين والعملاء' : 'Admins & Staff', icon: Users },
+      { id: 'settings', label: isAr ? 'الشعار والسياسات' : 'Logo & Policies', icon: Settings },
+    ];
+
+    const filteredAdminGames = db.products.filter((p) => {
+      const q = adminGameSearch.toLowerCase();
+      const matchSearch = !q || p.title.toLowerCase().includes(q) || p.titleAr.toLowerCase().includes(q);
+      const matchStock =
+        adminGameStockFilter === 'all' ||
+        (adminGameStockFilter === 'in_stock' && p.inStock) ||
+        (adminGameStockFilter === 'out_of_stock' && !p.inStock);
+      return matchSearch && matchStock;
+    });
+
+    const filteredAdminOffers = db.products.filter((p) => {
+      const q = offerSearch.toLowerCase();
+      const matchSearch = !q || p.title.toLowerCase().includes(q) || p.titleAr.toLowerCase().includes(q);
+      if (!matchSearch) return false;
+      if (offerFilter === 'active') return isOfferActive(p);
+      if (offerFilter === 'expired') return isOfferExpired(p);
+      return isOfferActive(p) || isOfferExpired(p);
+    });
+
+    const activeAdminChat = db.supportChats.find((c) => c.customerEmail === selectedChatEmail) || db.supportChats[0] || null;
+
+    return (
+      <div className={`min-h-screen ${bgMain}`}>
+        <div className={`sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-md ${bgHeader}`}>
+          <div className="flex items-center gap-4">
+            <BrandLogo size="sm" customLogo={db.settings.customLogo} />
+            <span className="rounded-lg bg-[#2563EB]/20 px-3 py-1 text-xs font-bold text-[#3B82F6]">
+              {currentUser.email} • {currentUser.adminRole || 'Admin'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setTheme(isDark ? 'light' : 'dark')} className={`rounded-lg border p-2 ${bgCard}`}>
+              {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button onClick={() => setView('home')} className="rounded-lg border border-[#3B82F6]/40 px-3 py-1.5 text-xs font-bold text-[#3B82F6] hover:bg-[#2563EB]/10">
+              {isAr ? 'معاينة المتجر' : 'View Store'}
+            </button>
+            <button onClick={handleLogout} className="flex items-center gap-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-bold text-red-400">
+              <LogOut className="h-3.5 w-3.5" /> {isAr ? 'خروج' : 'Logout'}
+            </button>
+          </div>
+        </div>
+
+        <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row">
+          <aside className={`w-full shrink-0 border-b p-4 md:min-h-[calc(100vh-64px)] md:w-64 md:border-b-0 md:border-e ${isDark ? 'border-[#2563EB]/20 bg-[#0A162E]/60' : 'border-slate-200 bg-white'}`}>
+            <nav className="flex gap-1 overflow-x-auto md:flex-col">
+              {tabs.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setAdminTab(t.id)}
+                    className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                      adminTab === t.id ? 'bg-[#2563EB] text-white' : `${textMuted} hover:bg-[#2563EB]/10`
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          <main className="flex-1 p-6">
+            {adminTab === 'overview' && (
+              <div className="space-y-6">
+                <h1 className="text-2xl font-black">{isAr ? 'نظرة عامة على المتجر' : 'Dashboard Overview'}</h1>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {[
+                    { label: isAr ? 'الإيرادات المؤكدة' : 'Confirmed Revenue', val: formatJOD(totalRevenue) },
+                    { label: isAr ? 'طلبات بانتظار المراجعة' : 'Pending CliQ', val: pendingCount },
+                    { label: isAr ? 'العملاء المسجلين' : 'Registered Users', val: db.customers.length },
+                    { label: isAr ? 'الألعاب المتوفرة' : 'Available Games', val: db.products.filter((p) => p.inStock).length },
+                  ].map((kpi, i) => (
+                    <div key={i} className={`rounded-2xl border p-5 ${bgCard}`}>
+                      <p className={`text-xs ${textMuted}`}>{kpi.label}</p>
+                      <p className="mt-2 text-2xl font-black text-[#3B82F6]">{kpi.val}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className={`rounded-2xl border p-6 ${bgCard}`}>
+                  <h3 className="mb-3 text-sm font-bold">{isAr ? 'سجل النشاط الأخير' : 'Recent Audit Log'}</h3>
+                  <div className="space-y-2 text-xs">
+                    {db.auditLog.slice(0, 8).map((a) => (
+                      <div key={a.id} className="flex items-center justify-between border-b border-slate-500/10 py-1.5">
+                        <span className={textMuted}>{a.action}</span>
+                        <span className="font-mono text-[#3B82F6]">{a.time}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'products' && (
+              <div className="space-y-6">
+                <div className={`rounded-2xl border p-6 ${bgCard}`}>
+                  <h2 className="mb-3 text-lg font-black">{isAr ? 'إضافة لعبة جديدة + صورة + بيانات الحساب' : 'Add Game + Image + Credentials'}</h2>
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <input value={newGameTitle} onChange={(e) => setNewGameTitle(e.target.value)} placeholder={isAr ? 'اسم اللعبة' : 'Game Title'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <select value={newGameCategory} onChange={(e) => setNewGameCategory(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}>
+                      {db.categories.map((c) => (
+                        <option key={c.id} value={c.id}>{c.icon} {isAr ? c.nameAr : c.nameEn}</option>
+                      ))}
+                    </select>
+                    <input type="number" step="0.01" value={newGamePrice} onChange={(e) => setNewGamePrice(e.target.value)} placeholder={isAr ? 'السعر (JOD)' : 'Price'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <div className="flex gap-2">
+                      <input type="number" value={newGameEarnPoints} onChange={(e) => setNewGameEarnPoints(e.target.value)} placeholder={isAr ? 'نقاط الشراء' : 'Earn PTS'} className={`w-1/2 rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                      <input type="number" value={newGamePointsCost} onChange={(e) => setNewGamePointsCost(e.target.value)} placeholder={isAr ? 'نقاط الاستبدال' : 'Cost PTS'} className={`w-1/2 rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    </div>
+                    <input value={newGameImageUrl} onChange={(e) => setNewGameImageUrl(e.target.value)} placeholder={isAr ? 'رابط صورة اللعبة (URL)' : 'Image URL'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#3B82F6]/60 px-3 py-2 text-xs font-bold text-[#3B82F6] hover:bg-[#2563EB]/10">
+                      <Upload className="h-4 w-4" />
+                      {isAr ? 'رفع صورة من الجهاز' : 'Upload Image'}
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageFileUpload(e.target.files?.[0], (dataUrl) => setNewGameImageUrl(dataUrl))} />
+                    </label>
+                    <input value={newGameAccName} onChange={(e) => setNewGameAccName(e.target.value)} placeholder={isAr ? 'اسم الحساب' : 'Account Name'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <input value={newGameAccEmail} onChange={(e) => setNewGameAccEmail(e.target.value)} placeholder={isAr ? 'إيميل الحساب' : 'Account Email'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <input value={newGameAccPassword} onChange={(e) => setNewGameAccPassword(e.target.value)} placeholder={isAr ? 'كلمة السر' : 'Account Password'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <button onClick={handleAddGame} className="flex items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-sm font-black text-white hover:bg-[#3B82F6]">
+                      <Plus className="h-4 w-4" /> {isAr ? 'إضافة اللعبة' : 'Add Game'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`overflow-x-auto rounded-2xl border ${bgCard}`}>
+                  <table className="w-full text-start text-xs">
+                    <thead className={`border-b ${textMuted}`}>
+                      <tr>
+                        <th className="p-3 text-start">{isAr ? 'اللعبة' : 'Game'}</th>
+                        <th className="p-3 text-start">{isAr ? 'القسم' : 'Category'}</th>
+                        <th className="p-3 text-start">{isAr ? 'التوفر' : 'Stock'}</th>
+                        <th className="p-3 text-start">{isAr ? 'السعر' : 'Price'}</th>
+                        <th className="p-3 text-start">{isAr ? 'النقاط' : 'PTS'}</th>
+                        <th className="p-3 text-start">{isAr ? 'حذف' : 'Del'}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-500/10">
+                      {filteredAdminGames.map((p) => (
+                        <tr key={p.id}>
+                          <td className="p-3 font-bold">{isAr ? p.titleAr : p.title}</td>
+                          <td className="p-3">
+                            <select value={p.category || 'horror-other'} onChange={(e) => updateProductField(p.id, 'category', e.target.value)} className={`rounded border px-2 py-1 text-[11px] font-bold ${inputCls}`}>
+                              {db.categories.map((c) => <option key={c.id} value={c.id}>{isAr ? c.nameAr : c.nameEn}</option>)}
+                            </select>
+                          </td>
+                          <td className="p-3">
+                            <button onClick={() => updateProductField(p.id, 'inStock', !p.inStock)} className={`rounded-lg px-2.5 py-1 text-[10px] font-black ${p.inStock ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                              {p.inStock ? (isAr ? 'متوفر' : 'In Stock') : (isAr ? 'نفذ' : 'Out')}
+                            </button>
+                          </td>
+                          <td className="p-3">
+                            <input type="number" step="0.01" value={p.promoPrice ?? p.originalPrice} onChange={(e) => updateProductField(p.id, 'promoPrice', parseFloat(e.target.value) || 0)} className={`w-16 rounded border px-2 py-1 font-bold text-[#3B82F6] ${inputCls}`} />
+                          </td>
+                          <td className="p-3">
+                            <input type="number" value={p.pointsCost ?? 10} onChange={(e) => updateProductField(p.id, 'pointsCost', Math.max(1, parseInt(e.target.value, 10) || 1))} className={`w-14 rounded border px-2 py-1 font-bold text-amber-400 ${inputCls}`} />
+                          </td>
+                          <td className="p-3">
+                            <button onClick={() => setDb((prev) => ({ ...prev, products: prev.products.filter((x) => x.id !== p.id) }))} className="text-red-400"><Trash2 className="h-4 w-4" /></button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'offers' && (
+              <div className="space-y-6">
+                <div className={`rounded-2xl border p-6 ${bgCard}`}>
+                  <h2 className="mb-3 text-lg font-black">{isAr ? 'تفعيل عرض جديد على لعبة' : 'Apply New Offer'}</h2>
+                  <div className="grid gap-3 md:grid-cols-4">
+                    <select value={offerGameId} onChange={(e) => setOfferGameId(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`}>
+                      {db.products.map((p) => <option key={p.id} value={p.id}>{isAr ? p.titleAr : p.title}</option>)}
+                    </select>
+                    <input type="number" step="0.01" value={offerPromoPrice} onChange={(e) => setOfferPromoPrice(e.target.value)} placeholder={isAr ? 'سعر العرض' : 'Promo Price'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <input type="number" value={offerDurationHours} onChange={(e) => setOfferDurationHours(e.target.value)} placeholder={isAr ? 'المدة بالساعات' : 'Hours'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <button onClick={applyGameOffer} className="rounded-xl bg-[#2563EB] px-4 py-2 text-sm font-black text-white">{isAr ? 'تفعيل العرض' : 'Apply'}</button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {filteredAdminOffers.map((p) => {
+                    const expired = isOfferExpired(p);
+                    return (
+                      <div key={p.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${bgCard}`}>
+                        <div className="flex items-center gap-3">
+                          <GameCover src={p.image} alt={p.title} className="h-12 w-20 rounded-lg" />
+                          <div>
+                            <p className="font-bold">{isAr ? p.titleAr : p.title}</p>
+                            <p className="text-xs text-[#3B82F6]">{formatJOD(p.promoPrice)} <span className={`line-through ${textMuted}`}>{formatJOD(p.originalPrice)}</span></p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full px-3 py-1 text-[10px] font-black ${expired ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                            {expired ? (isAr ? 'منتهي' : 'Expired') : (isAr ? 'ساري' : 'Active')}
+                          </span>
+                          <button onClick={() => removeGameOffer(p.id)} className="rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-bold text-red-400">{isAr ? 'إلغاء' : 'Remove'}</button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'coupons' && (
+              <div className="space-y-6">
+                <div className={`rounded-2xl border p-6 ${bgCard}`}>
+                  <h2 className="mb-3 text-lg font-black">{isAr ? 'إضافة كود خصم سري' : 'Create Secret Coupon'}</h2>
+                  <div className="grid gap-3 md:grid-cols-5">
+                    <input value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value)} placeholder={isAr ? 'الكود' : 'Code'} className={`rounded-xl border px-3 py-2 text-sm uppercase ${inputCls}`} />
+                    <select value={newCouponType} onChange={(e) => setNewCouponType(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`}>
+                      <option value="percent">{isAr ? 'نسبة مئوية (%)' : 'Percent (%)'}</option>
+                      <option value="fixed">{isAr ? 'مبلغ ثابت (JOD)' : 'Fixed (JOD)'}</option>
+                    </select>
+                    <input type="number" step="0.1" value={newCouponValue} onChange={(e) => setNewCouponValue(e.target.value)} placeholder={isAr ? 'القيمة' : 'Value'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <input type="number" step="0.5" value={newCouponMinOrder} onChange={(e) => setNewCouponMinOrder(e.target.value)} placeholder={isAr ? 'الحد الأدنى' : 'Min Order'} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                    <button onClick={addCoupon} className="rounded-xl bg-[#2563EB] px-4 py-2 text-sm font-black text-white">{isAr ? 'إضافة' : 'Add'}</button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {db.coupons.map((c) => (
+                    <div key={c.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${bgCard}`}>
+                      <div>
+                        <span className="font-mono text-lg font-black text-[#3B82F6]">{c.code}</span>
+                        <span className={`mx-3 text-xs ${textMuted}`}>{c.type === 'percent' ? `${c.value}%` : formatJOD(c.value)}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => toggleCouponActive(c.id)} className={`rounded-xl px-4 py-1.5 text-xs font-black ${c.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
+                          {c.active ? (isAr ? 'مفعل' : 'Active') : (isAr ? 'مغلق' : 'Disabled')}
+                        </button>
+                        <button onClick={() => deleteCoupon(c.id)} className="rounded-lg bg-red-500/15 p-2 text-red-400"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'orders' && (
+              <div className="space-y-3">
+                <h2 className="text-xl font-black">{isAr ? 'مراجعة الطلبات وتحويلات CliQ' : 'Orders & CliQ Verification'}</h2>
+                {db.orders.map((ord) => {
+                  const isPaid = ord.status === 'paid' || ord.status === 'completed';
+                  const isRejected = ord.status === 'rejected';
+                  const isPoints = ord.paymentMethod === 'points';
+                  return (
+                    <div key={ord.id} className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 ${bgCard}`}>
+                      <div>
+                        <span className="font-mono font-bold text-[#3B82F6]">{ord.id}</span>
+                        <span className="mx-2 text-sm font-bold">{ord.customerName}</span>
+                        <p className={`mt-1 text-xs ${textMuted}`}>{ord.items.map((it) => (isAr ? it.titleAr || it.title : it.title)).join(', ')}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-black">{isPoints ? `${ord.pointsUsed || 0} PTS` : formatJOD(ord.total)}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${isPaid ? 'bg-emerald-500/20 text-emerald-400' : isRejected ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'}`}>{ord.status}</span>
+                        {ord.status === 'pending_cliq' && (
+                          <>
+                            <button onClick={() => verifyOrderPayment(ord.id, 'accept')} className="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-black text-white">
+                              <CheckSquare className="h-3.5 w-3.5" /> {isAr ? 'قبول وتأكيد الدفع' : 'Accept'}
+                            </button>
+                            <button onClick={() => verifyOrderPayment(ord.id, 'reject')} className="flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-black text-white">
+                              <Ban className="h-3.5 w-3.5" /> {isAr ? 'رفض' : 'Reject'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {adminTab === 'chat' && (
+              <div className={`grid h-[500px] overflow-hidden rounded-2xl border md:grid-cols-3 ${bgCard}`}>
+                <div className="overflow-y-auto border-e border-slate-500/20 p-3">
+                  <h3 className="mb-3 px-2 text-sm font-black">{isAr ? 'محادثات العملاء' : 'Customer Threads'}</h3>
+                  {db.supportChats.map((ch) => (
+                    <button key={ch.id} onClick={() => setSelectedChatEmail(ch.customerEmail)} className={`mb-1.5 w-full rounded-xl p-3 text-start text-xs ${activeAdminChat?.customerEmail === ch.customerEmail ? 'bg-[#2563EB] text-white' : 'hover:bg-[#2563EB]/10'}`}>
+                      <div className="font-bold">{ch.customerName}</div>
+                      <p className="truncate opacity-75">{ch.messages[ch.messages.length - 1]?.text}</p>
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-col md:col-span-2">
+                  {activeAdminChat ? (
+                    <>
+                      <div className="flex items-center justify-between border-b border-slate-500/20 p-4">
+                        <div><p className="font-bold">{activeAdminChat.customerName}</p><p className={`text-xs ${textMuted}`}>{activeAdminChat.customerEmail}</p></div>
+                        <button onClick={() => toggleResolveChat(activeAdminChat.customerEmail)} className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-400">
+                          {activeAdminChat.resolved ? (isAr ? 'إعادة فتح' : 'Reopen') : (isAr ? 'تم الحل ✓' : 'Resolve')}
+                        </button>
+                      </div>
+                      <div className="flex-1 space-y-2 overflow-y-auto p-4">
+                        {activeAdminChat.messages.map((m) => (
+                          <div key={m.id} className={`flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${m.sender === 'admin' ? 'bg-[#2563EB] text-white' : 'bg-slate-500/20'}`}>{m.text}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <form onSubmit={sendAdminMessage} className="flex gap-2 border-t border-slate-500/20 p-3">
+                        <input value={adminChatInput} onChange={(e) => setAdminChatInput(e.target.value)} placeholder={isAr ? 'اكتب رد الإدارة...' : 'Reply...'} className={`flex-1 rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                        <button type="submit" className="rounded-xl bg-[#2563EB] px-4 py-2 text-white"><Send className="h-4 w-4" /></button>
+                      </form>
+                    </>
+                  ) : (
+                    <div className={`flex flex-1 items-center justify-center text-sm ${textMuted}`}>{isAr ? 'لا توجد محادثات بعد.' : 'No chats yet.'}</div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'reviews' && (
+              <div className="space-y-3">
+                <h2 className="text-xl font-black">{isAr ? 'تقييمات العملاء' : 'Customer Reviews'}</h2>
+                {db.reviews.map((r) => (
+                  <div key={r.id} className={`flex items-start justify-between gap-4 rounded-2xl border p-4 ${bgCard}`}>
+                    <div>
+                      <p className="text-sm font-bold">{r.customerName} • <span className="text-[#3B82F6]">{r.productTitle}</span></p>
+                      <p className={`mt-1 text-sm ${textMuted}`}>{r.text}</p>
+                    </div>
+                    <button onClick={() => setDb((prev) => ({ ...prev, reviews: prev.reviews.filter((x) => x.id !== r.id) }))} className="text-red-400"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {adminTab === 'cliq' && (
+              <div className={`space-y-4 rounded-2xl border p-6 ${bgCard}`}>
+                <h2 className="text-xl font-black">{isAr ? 'إعدادات الكليك (CliQ)' : 'CliQ Settings'}</h2>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <input value={cliqCfg.cliqAlias} onChange={(e) => updateCliqSettings('cliqAlias', e.target.value)} placeholder="CliQ Alias" className={`w-full rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                  <input value={cliqCfg.cliqBankName} onChange={(e) => updateCliqSettings('cliqBankName', e.target.value)} placeholder="Bank Name" className={`w-full rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'staff' && (
+              <div className="space-y-6">
+                <div className={`rounded-2xl border p-6 ${bgCard}`}>
+                  <h2 className="mb-3 text-lg font-black">{isAr ? 'ترقية عميل إلى إداري' : 'Promote to Admin'}</h2>
+                  <div className="flex flex-wrap gap-3">
+                    <input type="email" value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} placeholder="customer@example.com" className={`min-w-[220px] flex-1 rounded-xl border px-4 py-2 text-sm ${inputCls}`} />
+                    <button onClick={promoteCustomerToAdmin} className="rounded-xl bg-[#2563EB] px-5 py-2 text-sm font-bold text-white">{isAr ? 'إضافة كإداري' : 'Promote'}</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'settings' && (
+              <div className={`space-y-6 rounded-2xl border p-6 ${bgCard}`}>
+                <h2 className="text-xl font-black">{isAr ? 'الشعار والسياسات' : 'Logo & Policies'}</h2>
+                <textarea rows={3} value={db.settings.policies?.exchangeAr || ''} onChange={(e) => updatePolicySettings('exchangeAr', e.target.value)} className={`w-full rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+                <textarea rows={3} value={db.settings.policies?.refundAr || ''} onChange={(e) => updatePolicySettings('refundAr', e.target.value)} className={`w-full rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+    );
+  };
+
+  if (view === 'admin') {
+    return (
+      <div dir={isAr ? 'rtl' : 'ltr'} className={`min-h-screen ${bgMain}`}>
+        <style>{globalStyles}</style>
+        {renderAdminDashboard()}
+      </div>
+    );
+  }
+
+  const activeFeatured = featuredProducts[featuredIdx] || db.products[0];
+  const isCartFreeByPoints = cartSummary.total === 0 && (redeemPointsActive || cartSummary.pointsUsed > 0);
+
+  return (
+    <div dir={isAr ? 'rtl' : 'ltr'} className={`relative min-h-screen transition-colors duration-300 ${bgMain}`}>
+      <style>{globalStyles}</style>
+
+      {/* ANIMATED GLOWING BACKGROUND ORBS */}
+      {isDark && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div className="bg-animated-orb -top-24 -start-24 h-96 w-96 bg-[#2563EB]" />
+          <div className="bg-animated-orb bottom-10 -end-24 h-80 w-80 bg-[#3B82F6]" style={{ animationDelay: '-5s' }} />
+        </div>
+      )}
+
+      {/* ANNOUNCEMENT TICKER */}
+      <div className="relative z-10 overflow-hidden border-b border-[#2563EB]/30 bg-gradient-to-r from-[#0A162E] via-[#102A5C] to-[#0A162E] py-2 text-xs font-bold text-[#93C5FD]">
+        <div className="animate-marquee whitespace-nowrap">
+          <span className="mx-8">{isAr ? db.settings.tickerAr : db.settings.tickerEn}</span>
+          <span className="mx-8">{isAr ? db.settings.tickerAr : db.settings.tickerEn}</span>
+          <span className="mx-8">{isAr ? db.settings.tickerAr : db.settings.tickerEn}</span>
+        </div>
+      </div>
+
+      {/* NAVBAR */}
+      <header className={`sticky top-0 z-40 border-b backdrop-blur-xl ${bgHeader}`}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setView('home')} className="shrink-0"><BrandLogo customLogo={db.settings.customLogo} /></button>
+            <nav className="hidden items-center gap-4 text-sm font-bold lg:flex">
+              {[
+                { id: 'home', ar: 'الرئيسية', en: 'Home' },
+                { id: 'store', ar: 'المتجر', en: 'Store' },
+                { id: 'account', ar: 'حسابي وطلباتي', en: 'Account & Orders' },
+              ].map((n) => (
+                <button key={n.id} onClick={() => setView(n.id)} className={`transition hover:text-[#3B82F6] ${view === n.id ? 'text-[#3B82F6]' : ''}`}>
+                  {isAr ? n.ar : n.en}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button onClick={() => setView('account')} className="hidden items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs font-black text-amber-400 sm:flex">
+              <Award className="h-3.5 w-3.5" />
+              {currentUser.points} {isAr ? 'نقطة' : 'PTS'}
+            </button>
+            <button onClick={() => setTheme(isDark ? 'light' : 'dark')} className={`rounded-xl border p-2 ${bgCard}`}>
+              {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button onClick={() => setLang(isAr ? 'en' : 'ar')} className={`flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold ${bgCard}`}>
+              <Globe className="h-3.5 w-3.5 text-[#3B82F6]" /> {isAr ? 'EN' : 'عربي'}
+            </button>
+            {isAdminUser && (
+              <button onClick={() => setView('admin')} className="hidden items-center gap-1 rounded-xl border border-[#3B82F6]/40 bg-[#102A5C] px-3 py-2 text-xs font-bold text-[#93C5FD] sm:flex">
+                <Shield className="h-3.5 w-3.5" /> Admin
+              </button>
+            )}
+            <button onClick={handleLogout} className="hidden items-center gap-1 rounded-xl bg-red-500/15 px-3 py-2 text-xs font-bold text-red-400 sm:flex">
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+            <button onClick={() => setView('cart')} className="relative flex items-center gap-2 rounded-xl bg-[#2563EB] px-3 py-2 text-xs font-black text-white">
+              <ShoppingCart className="h-4 w-4" />
+              {cartSummary.itemCount > 0 && (
+                <span className="absolute -end-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#050C1A]">{cartSummary.itemCount}</span>
+              )}
+            </button>
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="rounded-xl border border-slate-500/30 p-2 lg:hidden">
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+        {mobileMenuOpen && (
+          <div className={`border-t px-4 py-4 lg:hidden ${bgCard}`}>
+            <div className="flex flex-col gap-3 text-sm font-bold">
+              <button onClick={() => { setView('home'); setMobileMenuOpen(false); }}>{isAr ? 'الرئيسية' : 'Home'}</button>
+              <button onClick={() => { setView('store'); setMobileMenuOpen(false); }}>{isAr ? 'المتجر' : 'Store'}</button>
+              <button onClick={() => { setView('account'); setMobileMenuOpen(false); }}>{isAr ? 'حسابي وطلباتي' : 'Account & Orders'} ({currentUser.points} PTS)</button>
+              {isAdminUser && <button onClick={() => { setView('admin'); setMobileMenuOpen(false); }} className="text-[#3B82F6]">Admin Dashboard</button>}
+              <button onClick={handleLogout} className="text-red-400">{isAr ? 'تسجيل الخروج' : 'Logout'}</button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* ACCOUNT & ORDERS VIEW (WITH REFERRAL CODE CARD) */}
+      {view === 'account' && (
+        <div className="relative z-10 mx-auto max-w-6xl space-y-6 px-4 py-10">
+          <div className={`flex flex-wrap items-center justify-between gap-4 rounded-3xl border p-6 ${bgCard}`}>
+            <div>
+              <h1 className="text-3xl font-black">{currentUser.name}</h1>
+              <p className={`text-sm ${textMuted}`}>{currentUser.email}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-6 py-3 text-center">
+                <p className={`text-xs font-bold ${textMuted}`}>{isAr ? 'رصيد نقاطك' : 'Points Balance'}</p>
+                <p className="text-2xl font-black text-amber-400">{currentUser.points} PTS</p>
+              </div>
+              <div className="rounded-2xl border border-[#2563EB]/30 bg-[#2563EB]/10 px-6 py-3 text-center">
+                <p className={`text-xs font-bold ${textMuted}`}>{isAr ? 'المستخدم بالنقاط' : 'Redeemed'}</p>
+                <p className="text-2xl font-black text-[#3B82F6]">{currentUser.totalRedeemed || 0} PTS</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Referral Code Card */}
+          <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 ${bgCard}`}>
+            <div className="flex items-center gap-3">
+              <Gift className="h-8 w-8 text-emerald-400" />
+              <div>
+                <h3 className="font-black">{isAr ? 'كود الدعوة الخاص بك (اربح 10 نقاط!)' : 'Your Referral Code (Earn 10 PTS!)'}</h3>
+                <p className={`text-xs ${textMuted}`}>
+                  {isAr ? 'تُضاف النقاط تلقائياً بعد قبول الأدمن لأول طلب شراء يقوم به صديقك.' : 'Bonus points are credited automatically after admin approves your friend’s first order.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-xl border border-emerald-500/40 bg-[#050C1A] px-4 py-2 font-mono text-base font-black text-emerald-400">
+                {currentUser.referralCode || '4G-GAMER'}
+              </span>
+              <button onClick={() => handleCopy(currentUser.referralCode || '4G-GAMER', 'ref-code')} className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white">
+                {copiedField === 'ref-code' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Orders List */}
+          <div className={`rounded-2xl border p-6 ${bgCard}`}>
+            <h3 className="mb-4 flex items-center gap-2 text-lg font-black">
+              <Lock className="h-5 w-5 text-[#3B82F6]" />
+              {isAr ? 'طلباتي وحسابات الألعاب' : 'My Orders & Purchased Accounts'}
+            </h3>
+            {userOrders.length === 0 ? (
+              <p className={`text-sm ${textMuted}`}>{isAr ? 'لا توجد طلبات شراء بعد.' : 'No orders yet.'}</p>
+            ) : (
+              <div className="space-y-3">
+                {userOrders.map((ord) => {
+                  const isUnlocked = ord.status === 'paid' || ord.status === 'completed';
+                  const isRejected = ord.status === 'rejected';
+                  const isPointsOrder = ord.paymentMethod === 'points';
+                  return (
+                    <div key={ord.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2563EB]/20 p-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-[#3B82F6]">{ord.id} • {isPointsOrder ? `${ord.pointsUsed || 0} PTS` : formatJOD(ord.total)}</span>
+                          {isPointsOrder && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-400">
+                              <Check className="h-3 w-3" /> {isAr ? 'مدفوع بالنقاط ✓' : 'Paid with Points ✓'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-sm font-bold">{ord.items.map((it) => (isAr ? it.titleAr || it.title : it.title)).join(', ')}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {isUnlocked ? (
+                          <>
+                            <button onClick={() => setCredentialsModalOrder(ord)} className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white">{isAr ? 'عرض بيانات الحساب' : 'View Credentials'}</button>
+                            <button onClick={() => setReviewModalProduct(ord.items[0])} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950">{isAr ? 'اكتب تقييم ⭐' : 'Review ⭐'}</button>
+                          </>
+                        ) : isRejected ? (
+                          <span className="rounded-xl bg-red-500/20 px-3 py-1.5 text-xs font-black text-red-400">{isAr ? 'مرفوض' : 'Rejected'}</span>
+                        ) : (
+                          <button onClick={() => setCliqGatewayOrder(ord)} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950">{isAr ? 'بانتظار قبول CliQ' : 'Pending CliQ'}</button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* HOME VIEW */}
+      {view === 'home' && (
+        <main className="relative z-10">
+          {/* HERO */}
+          <section className={`relative overflow-hidden border-b py-20 lg:py-28 ${isDark ? 'border-[#2563EB]/25 bg-transparent' : 'border-slate-200 bg-gradient-to-br from-blue-50 via-white to-slate-100'}`}>
+            {isDark && (
+              <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: 'linear-gradient(rgba(59,130,246,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.18) 1px, transparent 1px)', backgroundSize: '44px 44px' }} />
+            )}
+            <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 text-center">
+              <div className="mb-6 scale-110"><BrandLogo size="lg" customLogo={db.settings.customLogo} /></div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#3B82F6]/40 bg-[#2563EB]/15 px-4 py-1.5 text-xs font-bold text-[#60A5FA]">
+                <Sparkles className="h-3.5 w-3.5" />
+                {isAr ? `متجر الألعاب الأول في الأردن • ${db.products.length} لعبة أصلية` : `Jordan’s Premier Gaming Store • ${db.products.length} Original Games`}
+              </span>
+              <h1 className="mt-5 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+                {isAr ? 'فور قيمز ستور' : '4GAMES STORE'}
+              </h1>
+              <p className={`mx-auto mt-3 max-w-xl text-base sm:text-lg ${textMuted}`}>
+                {isAr ? db.settings.heroSubtitleAr : db.settings.heroSubtitleEn}
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4">
+                <button
+                  onClick={() => { setFilterCategory('all'); setFilterPlatform('all'); setFilterUnder5(false); setFilterOfflineOnly(false); setView('store'); }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-9 py-3.5 text-sm font-black text-white shadow-[0_0_24px_rgba(37,99,235,0.45)] transition hover:bg-[#3B82F6]"
+                >
+                  <Zap className="h-4 w-4" /> {isAr ? 'ابدأ الآن' : 'Start Now'}
+                </button>
+                <button
+                  onClick={() => { setFilterUnder5(true); setFilterCategory('all'); setView('store'); }}
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-7 py-3.5 text-sm font-black text-emerald-400 transition hover:bg-emerald-500 hover:text-slate-950"
+                >
+                  {isAr ? '💸 ألعاب تحت 5 دنانير' : '💸 Under 5 JOD'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* FEATURED CAROUSEL */}
+          {activeFeatured && (() => {
+            const catObj = db.categories.find((c) => c.id === activeFeatured.category);
+            const effPrice = getEffectivePrice(activeFeatured);
+            const origPrice = Number(activeFeatured.originalPrice) || effPrice;
+            const totalSlides = Math.max(1, featuredProducts.length);
+            const currentSlideNum = String((featuredIdx % totalSlides) + 1).padStart(2, '0');
+            const totalSlidesStr = String(totalSlides).padStart(2, '0');
+
+            return (
+              <section className={`relative border-b py-16 ${isDark ? 'border-[#2563EB]/20 bg-[#050C1A]/60' : 'border-slate-200 bg-slate-50'}`}>
+                <div className="mx-auto max-w-6xl px-4">
+                  <div className="mb-10 flex items-center justify-center gap-4">
+                    <span className="h-px w-12 bg-gradient-to-l from-[#3B82F6] to-transparent sm:w-24" />
+                    <h2 className="text-3xl font-black tracking-wide sm:text-4xl">{isAr ? 'اكتشف ألعابنا' : 'Discover Our Games'}</h2>
+                    <span className="h-px w-12 bg-gradient-to-r from-[#3B82F6] to-transparent sm:w-24" />
+                  </div>
+
+                  <div className={`relative overflow-hidden rounded-3xl border p-6 shadow-2xl sm:p-10 ${bgCard}`}>
+                    <div className="grid items-center gap-8 md:grid-cols-12">
+                      <div className="relative md:col-span-5">
+                        <div className="relative overflow-hidden rounded-2xl border border-[#2563EB]/40 bg-[#050C1A] shadow-[0_0_32px_rgba(37,99,235,0.2)]">
+                          <GameCover src={activeFeatured.image} alt={activeFeatured.title} className="h-64 w-full sm:h-72" />
+                          <span className="absolute end-3 top-3 rounded-lg bg-[#050C1A]/85 px-2.5 py-1 text-[11px] font-black text-[#60A5FA] backdrop-blur-md">PC</span>
+                          <span className="absolute start-3 top-3 rounded-lg bg-[#2563EB] px-2.5 py-1 text-[10px] font-black text-white shadow">4G</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4 md:col-span-7">
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3B82F6]/40 bg-[#2563EB]/15 px-3 py-1 text-xs font-bold text-[#60A5FA]">
+                            {catObj ? `${catObj.icon} ${isAr ? catObj.nameAr : catObj.nameEn}` : (isAr ? 'مميزة' : 'Featured')}
+                          </span>
+                          <span className="font-mono text-sm font-black text-[#60A5FA]">{currentSlideNum} <span className={textMuted}>/ {totalSlidesStr}</span></span>
+                        </div>
+                        <h3 className="text-3xl font-black sm:text-4xl">{isAr ? activeFeatured.titleAr : activeFeatured.title}</h3>
+                        <p className={`text-sm leading-relaxed ${textMuted}`}>{isAr ? activeFeatured.descAr : activeFeatured.descEn}</p>
+                        <div className="flex items-baseline gap-3 pt-1">
+                          <span className="text-4xl font-black text-[#3B82F6]">{formatJOD(effPrice)}</span>
+                          {origPrice > effPrice && <span className={`text-base line-through ${textMuted}`}>{formatJOD(origPrice)}</span>}
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-2">
+                          <button onClick={() => addToCart(activeFeatured)} className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-7 py-3 text-sm font-black text-white shadow-lg transition hover:bg-[#3B82F6]">
+                            {isAr ? `اشترِ الآن بـ ${formatJOD(effPrice)}` : `Buy Now for ${formatJOD(effPrice)}`}
+                          </button>
+                          <button onClick={() => buyWithPoints(activeFeatured)} className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B82F6]/50 bg-[#2563EB]/10 px-5 py-3 text-sm font-black text-[#60A5FA] transition hover:bg-[#2563EB] hover:text-white">
+                            <Award className="h-4 w-4" />
+                            {isAr ? `شراء بالنقاط (${activeFeatured.pointsCost})` : `Buy with Points (${activeFeatured.pointsCost})`}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button onClick={() => setFeaturedIdx((i) => (i - 1 + totalSlides) % totalSlides)} className="absolute start-3 top-1/2 -translate-y-1/2 rounded-full border border-[#3B82F6]/40 bg-[#050C1A]/80 p-2 text-white backdrop-blur-md hover:bg-[#2563EB]">
+                      {isAr ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+                    </button>
+                    <button onClick={() => setFeaturedIdx((i) => (i + 1) % totalSlides)} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full border border-[#3B82F6]/40 bg-[#050C1A]/80 p-2 text-white backdrop-blur-md hover:bg-[#2563EB]">
+                      {isAr ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            );
+          })()}
+
+          {/* VISUAL CATEGORIES */}
+          <section className={`border-b py-14 ${isDark ? 'border-[#2563EB]/20 bg-[#071022]/80' : 'border-slate-200 bg-slate-100'}`}>
+            <div className="mx-auto max-w-6xl px-4">
+              <div className="mb-10 flex items-center justify-center gap-4">
+                <span className="h-px w-12 bg-gradient-to-l from-[#3B82F6] to-transparent sm:w-24" />
+                <h2 className="text-2xl font-black sm:text-3xl">{isAr ? 'اختار الأقسام المناسبة لك' : 'Choose Your Category'}</h2>
+                <span className="h-px w-12 bg-gradient-to-r from-[#3B82F6] to-transparent sm:w-24" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+                {db.categories.filter((c) => c.enabled !== false).map((cat) => (
+                  <button
+                    key={`tile-${cat.id}`}
+                    onClick={() => { setFilterCategory(cat.id); setFilterPlatform('all'); setFilterUnder5(false); setFilterOfflineOnly(false); setView('store'); }}
+                    className="group relative flex h-44 flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#2563EB]/30 bg-[#0A162E] p-4 text-center shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#60A5FA] sm:h-52"
+                  >
+                    <GameCover src={cat.cover} alt={isAr ? cat.nameAr : cat.nameEn} className="absolute inset-0 h-full w-full opacity-45 transition-transform duration-500 group-hover:scale-110" />
+                    <div className={`absolute inset-0 bg-gradient-to-b ${cat.accent}`} />
+                    <div className="relative z-10 flex flex-col items-center gap-3">
+                      <span className="text-2xl drop-shadow">{cat.icon}</span>
+                      <span className="text-xl font-black leading-tight text-white drop-shadow sm:text-2xl">{isAr ? cat.nameAr : cat.nameEn}</span>
+                      <span className="rounded-xl border border-[#60A5FA]/60 bg-[#2563EB]/25 px-5 py-1.5 text-xs font-black text-white backdrop-blur-md group-hover:bg-[#2563EB]">{isAr ? 'تسوق الآن' : 'Shop Now'}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CATEGORIZED GAME SECTIONS */}
+          <div className="mx-auto max-w-7xl space-y-14 px-4 py-14">
+            {db.categories.filter((c) => c.enabled !== false).map((cat) => {
+              const catGames = db.products.filter((p) => p.category === cat.id);
+              if (catGames.length === 0) return null;
+              return (
+                <section key={cat.id} className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2563EB]/20 pb-3">
+                    <div className="flex items-center gap-3">
+                      <span className="h-7 w-1.5 rounded-full bg-[#2563EB]" />
+                      <span className="text-xl">{cat.icon}</span>
+                      <h2 className="text-2xl font-black">{isAr ? cat.nameAr : cat.nameEn}</h2>
+                      <span className="rounded-full bg-[#2563EB]/15 px-2.5 py-0.5 text-xs font-bold text-[#60A5FA]">{catGames.length}</span>
+                    </div>
+                    <button onClick={() => { setFilterCategory(cat.id); setFilterPlatform('all'); setView('store'); }} className="inline-flex items-center gap-1 rounded-xl border border-[#3B82F6]/30 px-4 py-1.5 text-xs font-bold text-[#60A5FA] hover:bg-[#2563EB] hover:text-white">
+                      {isAr ? 'عرض الكل' : 'View All'} {isAr ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{catGames.map(renderGameCard)}</div>
+                </section>
+              );
+            })}
+          </div>
+        </main>
+      )}
+
+      {/* STORE CATALOG WITH NEW QUICK FILTERS */}
+      {view === 'store' && (
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-3xl font-black">{isAr ? 'متجر الألعاب' : 'Game Catalog'} ({filteredProducts.length})</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative">
+                <Search className={`absolute start-3 top-2.5 h-4 w-4 ${textMuted}`} />
+                <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={isAr ? 'ابحث عن لعبة...' : 'Search games...'} className={`rounded-xl border py-2 ps-9 pe-4 text-sm ${inputCls}`} />
+              </div>
+              <button
+                onClick={() => setFilterUnder5(!filterUnder5)}
+                className={`rounded-xl border px-3 py-2 text-xs font-black transition ${filterUnder5 ? 'border-emerald-400 bg-emerald-500 text-slate-950' : bgCard}`}
+              >
+                {isAr ? '💸 تحت 5 دنانير' : '💸 Under 5 JOD'}
+              </button>
+              <button
+                onClick={() => setFilterOfflineOnly(!filterOfflineOnly)}
+                className={`rounded-xl border px-3 py-2 text-xs font-black transition ${filterOfflineOnly ? 'border-[#3B82F6] bg-[#2563EB] text-white' : bgCard}`}
+              >
+                {isAr ? '🎮 ألعاب تختيم / أوفلاين' : '🎮 Story / Offline'}
+              </button>
+              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`}>
+                <option value="all">{isAr ? 'كل التصنيفات' : 'All Categories'}</option>
+                {db.categories.map((c) => <option key={c.id} value={c.id}>{isAr ? c.nameAr : c.nameEn}</option>)}
+              </select>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={`rounded-xl border px-3 py-2 text-sm ${inputCls}`}>
+                <option value="popular">{isAr ? 'الأكثر شهرة' : 'Popular'}</option>
+                <option value="price_asc">{isAr ? 'الأقل سعراً' : 'Lowest Price'}</option>
+                <option value="price_desc">{isAr ? 'الأعلى سعراً' : 'Highest Price'}</option>
+              </select>
+            </div>
+          </div>
+          {filteredProducts.length === 0 ? (
+            <div className={`rounded-2xl border p-12 text-center ${bgCard}`}>
+              <p className={`text-sm ${textMuted}`}>{isAr ? 'لا توجد ألعاب مطابقة للبحث أو الفلتر المختار.' : 'No matching games found.'}</p>
+              <button onClick={() => { setFilterCategory('all'); setFilterPlatform('all'); setFilterUnder5(false); setFilterOfflineOnly(false); setSearchQuery(''); }} className="mt-4 rounded-xl bg-[#2563EB] px-5 py-2 text-xs font-bold text-white">
+                {isAr ? 'عرض جميع الألعاب' : 'Show All Games'}
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{filteredProducts.map(renderGameCard)}</div>
+          )}
+        </div>
+      )}
+
+      {/* CART VIEW */}
+      {view === 'cart' && (
+        <div className="relative z-10 mx-auto max-w-6xl space-y-10 px-4 py-10">
+          <h1 className="text-3xl font-black">{isAr ? 'سلة المشتريات' : 'Shopping Cart'} ({cartSummary.itemCount})</h1>
+          {cart.length === 0 ? (
+            <div className={`rounded-3xl border p-12 text-center ${bgCard}`}>
+              <p className="text-lg font-bold">{isAr ? 'السلة فارغة حالياً' : 'Your cart is empty'}</p>
+              <button onClick={() => setView('store')} className="mt-4 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white">{isAr ? 'تصفح الألعاب' : 'Browse Games'}</button>
+            </div>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="space-y-4 lg:col-span-2">
+                {cart.map((item) => {
+                  const p = db.products.find((pr) => pr.id === item.productId);
+                  if (!p) return null;
+                  return (
+                    <div key={p.id} className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 ${bgCard}`}>
+                      <div className="flex items-center gap-4">
+                        <GameCover src={p.image} alt={p.title} className="h-16 w-28 rounded-xl" />
+                        <div>
+                          <h3 className="font-bold">{isAr ? p.titleAr : p.title}</h3>
+                          <p className="text-sm font-bold text-[#3B82F6]">{formatJOD(getEffectivePrice(p))}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => updateCartQty(p.id, -1)} className="rounded-lg bg-slate-500/20 p-2"><Minus className="h-4 w-4" /></button>
+                        <span className="w-6 text-center font-bold">{item.qty}</span>
+                        <button onClick={() => updateCartQty(p.id, 1)} className="rounded-lg bg-slate-500/20 p-2"><Plus className="h-4 w-4" /></button>
+                        <button onClick={() => updateCartQty(p.id, -item.qty)} className="rounded-lg p-2 text-red-400"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className={`space-y-4 rounded-2xl border p-6 ${bgCard}`}>
+                <div>
+                  <label className={`mb-2 block text-xs font-bold ${textMuted}`}>{isAr ? 'لديك كوبون خصم؟' : 'Have a coupon code?'}</label>
+                  <div className="flex gap-2">
+                    <input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={isAr ? 'أدخل رمز الكوبون' : 'Enter coupon code'} className={`flex-1 rounded-xl border px-3 py-2 text-xs ${inputCls}`} />
+                    <button onClick={applyCoupon} className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-black text-white">{isAr ? 'تطبيق' : 'Apply'}</button>
+                  </div>
+                </div>
+                {currentUser.points >= db.loyalty.minRedeemPoints && (
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#3B82F6]/30 bg-[#2563EB]/10 p-3 text-xs font-bold text-[#60A5FA]">
+                    <span>{isAr ? `استخدام نقاطي (${currentUser.points} نقطة)` : `Redeem Points (${currentUser.points} PTS)`}</span>
+                    <input type="checkbox" checked={redeemPointsActive} onChange={(e) => setRedeemPointsActive(e.target.checked)} />
+                  </label>
+                )}
+                <div className="space-y-2 border-t border-slate-500/20 pt-4 text-sm">
+                  <div className={`flex justify-between ${textMuted}`}><span>{isAr ? 'المجموع' : 'Subtotal'}</span><span>{formatJOD(cartSummary.subtotal)}</span></div>
+                  {cartSummary.couponDiscount > 0 && (
+                    <div className="flex justify-between font-bold text-emerald-500"><span>{appliedCoupon?.code}</span><span>-{formatJOD(cartSummary.couponDiscount)}</span></div>
+                  )}
+                  {cartSummary.loyaltyDiscount > 0 && (
+                    <div className="flex justify-between font-bold text-[#60A5FA]"><span>{isAr ? 'خصم النقاط' : 'Points'}</span><span>-{formatJOD(cartSummary.loyaltyDiscount)}</span></div>
+                  )}
+                  <div className="flex justify-between border-t border-slate-500/20 pt-3 text-xl font-black">
+                    <span>{isAr ? 'الإجمالي' : 'Total'}</span>
+                    <span className={isCartFreeByPoints ? 'text-emerald-400' : 'text-[#3B82F6]'}>{isCartFreeByPoints ? (isAr ? 'مجاني بالنقاط' : 'FREE (PTS)') : formatJOD(cartSummary.total)}</span>
+                  </div>
+                </div>
+                <button onClick={completeOrder} className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black text-white shadow-lg ${isCartFreeByPoints ? 'bg-emerald-600' : 'bg-[#2563EB]'}`}>
+                  {isCartFreeByPoints ? (isAr ? 'تم الشراء بالنقاط - استلام فوري' : 'Complete with Points') : (isAr ? 'إتمام الطلب (CliQ)' : 'Complete Order (CliQ)')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PRODUCT DETAILS MODAL WITH SYSTEM REQUIREMENTS PREVIEW */}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className={`relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border shadow-2xl ${bgCard}`}>
+            <button onClick={() => setSelectedProduct(null)} className="absolute end-4 top-4 z-10 rounded-full bg-black/60 p-2 text-white"><X className="h-5 w-5" /></button>
+            <GameCover src={selectedProduct.image} alt={selectedProduct.title} className="h-60 w-full" />
+            <div className="p-6">
+              <h2 className="text-2xl font-black">{isAr ? selectedProduct.titleAr : selectedProduct.title}</h2>
+              <p className={`mt-2 text-sm ${textMuted}`}>{isAr ? selectedProduct.descAr : selectedProduct.descEn}</p>
+
+              {/* System Requirements Preview */}
+              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#2563EB]/25 bg-[#2563EB]/10 p-3 text-xs font-bold text-[#93C5FD]">
+                <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                <div>
+                  <span className="block">{isAr ? 'متطلبات التشغيل الدنيا (RAM / GPU / CPU):' : 'Minimum System Requirements:'}</span>
+                  <span className="mt-0.5 block font-normal text-white/90">{selectedProduct.reqMin}</span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-bold">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-3 py-1 text-amber-400">
+                  <Award className="h-3.5 w-3.5" /> {isAr ? `السعر بالنقاط: ${selectedProduct.pointsCost} نقطة` : `Points Price: ${selectedProduct.pointsCost} PTS`}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-3 py-1 text-emerald-400">
+                  +{selectedProduct.earnPoints || 0} {isAr ? 'نقطة عند الشراء' : 'PTS earned'}
+                </span>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-2xl font-black">{formatJOD(getEffectivePrice(selectedProduct))}</span>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} disabled={!selectedProduct.inStock} className="rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-black text-white disabled:opacity-40">
+                    {selectedProduct.inStock ? (isAr ? 'أضف للسلة' : 'Add to Cart') : (isAr ? 'غير متوفر' : 'Out of Stock')}
+                  </button>
+                  <button onClick={() => buyWithPoints(selectedProduct)} disabled={!selectedProduct.inStock} className="flex items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/15 px-5 py-2.5 text-sm font-black text-amber-400 hover:bg-amber-500 hover:text-slate-950 disabled:opacity-40">
+                    <Award className="h-4 w-4" /> {isAr ? `شراء بالنقاط (${selectedProduct.pointsCost})` : `Buy with Points`}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CLIQ PAYMENT GATEWAY MODAL */}
+      {cliqGatewayOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className={`relative w-full max-w-lg rounded-3xl border p-6 shadow-2xl ${bgCard}`}>
+            <button onClick={() => setCliqGatewayOrder(null)} className="absolute end-4 top-4 rounded-full bg-slate-500/20 p-2"><X className="h-5 w-5" /></button>
+            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-1 text-xs font-black text-amber-400">{isAr ? 'بانتظار مراجعة الإدارة' : 'PENDING ADMIN REVIEW'}</span>
+            <h2 className="mt-3 text-2xl font-black">{isAr ? 'إتمام الدفع عبر CliQ' : 'Complete CliQ Payment'}</h2>
+            <div className="mt-4 space-y-2 rounded-2xl bg-[#2563EB]/10 p-4 text-sm">
+              <div className="flex justify-between"><span className={textMuted}>{isAr ? 'رقم الطلب' : 'Order ID'}</span><span className="font-mono font-bold">{cliqGatewayOrder.id}</span></div>
+              <div className="flex justify-between"><span className={textMuted}>{isAr ? 'المبلغ المطلوب' : 'Amount'}</span><span className="font-black text-[#3B82F6]">{formatJOD(cliqGatewayOrder.total)}</span></div>
+              <div className="flex justify-between"><span className={textMuted}>{isAr ? 'الاسم المستعار' : 'CliQ Alias'}</span><span className="font-mono font-black">{cliqCfg.cliqAlias}</span></div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <input value={transferRefInput} onChange={(e) => setTransferRefInput(e.target.value)} placeholder={isAr ? 'رقم الحوالة أو اسم المحوّل' : 'Sender name / Ref #'} className={`flex-1 rounded-xl border px-3 py-2 text-xs ${inputCls}`} />
+              <button onClick={submitTransferRef} className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white">{isAr ? 'إرسال' : 'Send'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* UNLOCKED CREDENTIALS MODAL */}
+      {credentialsModalOrder && (credentialsModalOrder.status === 'paid' || credentialsModalOrder.status === 'completed') && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className={`relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border p-6 shadow-2xl ${bgCard}`}>
+            <button onClick={() => setCredentialsModalOrder(null)} className="absolute end-4 top-4 rounded-full bg-slate-500/20 p-2"><X className="h-5 w-5" /></button>
+            <h2 className="text-2xl font-black text-emerald-400">{isAr ? 'تم فك قفل بيانات حسابك بنجاح!' : 'Credentials Unlocked!'}</h2>
+            <div className="mt-4 space-y-4">
+              {credentialsModalOrder.items.map((it, idx) => (
+                <div key={idx} className="space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
+                  <p className="font-black text-emerald-400">{isAr ? it.titleAr || it.title : it.title}</p>
+                  <div className="flex items-center justify-between rounded-xl bg-black/20 px-3 py-2">
+                    <span className="font-mono font-bold">{it.accountEmail}</span>
+                    <button onClick={() => handleCopy(it.accountEmail, `email-${idx}`)} className="rounded-lg bg-[#2563EB]/20 p-2 text-[#3B82F6]"><Copy className="h-4 w-4" /></button>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl bg-black/20 px-3 py-2">
+                    <span className="font-mono font-bold text-amber-400">{it.accountPassword}</span>
+                    <button onClick={() => handleCopy(it.accountPassword, `pass-${idx}`)} className="rounded-lg bg-[#2563EB]/20 p-2 text-[#3B82F6]"><Copy className="h-4 w-4" /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* POST-PURCHASE REVIEW MODAL */}
+      {reviewModalProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <form onSubmit={submitCustomerReview} className={`relative w-full max-w-md space-y-4 rounded-3xl border p-6 shadow-2xl ${bgCard}`}>
+            <button type="button" onClick={() => setReviewModalProduct(null)} className="absolute end-4 top-4 rounded-full bg-slate-500/20 p-2"><X className="h-4 w-4" /></button>
+            <h3 className="text-xl font-black">{isAr ? 'قيّم تجربتك' : 'Rate Your Purchase'}</h3>
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <button key={s} type="button" onClick={() => setReviewRating(s)} className={`text-2xl ${s <= reviewRating ? 'text-amber-400' : 'text-slate-500'}`}>★</button>
+              ))}
+            </div>
+            <textarea required rows={3} value={reviewText} onChange={(e) => setReviewText(e.target.value)} placeholder={isAr ? 'اكتب رأيك...' : 'Write your review...'} className={`w-full rounded-xl border px-3 py-2 text-sm ${inputCls}`} />
+            <button type="submit" className="w-full rounded-xl bg-[#2563EB] py-2.5 text-sm font-black text-white">{isAr ? 'نشر التقييم' : 'Submit'}</button>
+          </form>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <footer className={`relative z-10 mt-16 border-t py-10 ${isDark ? 'border-[#2563EB]/25 bg-[#0A162E]' : 'border-slate-200 bg-white'}`}>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4">
+          <BrandLogo size="sm" customLogo={db.settings.customLogo} />
+          <p className={`text-xs ${textMuted}`}>© 2026 4GAMES STORE. All rights reserved.</p>
+          <div className="flex flex-wrap gap-4 text-xs font-bold">
+            <button onClick={() => setPolicyModal('exchange')} className="hover:text-[#3B82F6]">{isAr ? 'شروط التبديل' : 'Exchange Policy'}</button>
+            <button onClick={() => setPolicyModal('refund')} className="hover:text-[#3B82F6]">{isAr ? 'شروط استرجاع الأموال' : 'Refund Policy'}</button>
+          </div>
+        </div>
+      </footer>
+
+      {policyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className={`relative w-full max-w-md rounded-3xl border p-6 ${bgCard}`}>
+            <button onClick={() => setPolicyModal(null)} className="absolute end-4 top-4 rounded-full p-2"><X className="h-4 w-4" /></button>
+            <h3 className="text-xl font-black">{policyModal === 'exchange' ? (isAr ? 'شروط التبديل' : 'Exchange Policy') : (isAr ? 'شروط استرجاع الأموال' : 'Refund Policy')}</h3>
+            <p className={`mt-3 text-sm leading-relaxed ${textMuted}`}>
+              {policyModal === 'exchange' ? (isAr ? db.settings.policies?.exchangeAr : db.settings.policies?.exchangeEn) : (isAr ? db.settings.policies?.refundAr : db.settings.policies?.refundEn)}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTLE SOCIAL PROOF: RECENT PURCHASE (DESKTOP) */}
+      {recentPurchase && view === 'home' && (
+        <div className="fixed bottom-20 start-5 z-30 hidden max-w-[270px] items-center gap-3 rounded-2xl border border-[#2563EB]/30 bg-[#0A162E]/90 p-3 text-xs text-white shadow-xl backdrop-blur-md md:flex">
+          <CheckCircle className="h-5 w-5 shrink-0 text-emerald-400" />
+          <div className="min-w-0">
+            <p className="truncate font-bold">
+              {recentPurchase.customerName} {isAr ? 'اشترى للتو' : 'just bought'}
+            </p>
+            <p className="truncate text-[#60A5FA]">
+              {recentPurchase.items?.[0]?.titleAr || recentPurchase.items?.[0]?.title}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* STICKY MOBILE BOTTOM CART / CHECKOUT BAR */}
+      {cartSummary.itemCount > 0 && view !== 'cart' && (
+        <div className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between rounded-2xl border border-[#3B82F6]/50 bg-[#0A162E]/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md md:hidden">
+          <div>
+            <p className="text-xs font-bold text-[#93C5FD]">{cartSummary.itemCount} {isAr ? 'منتج في السلة' : 'items in cart'}</p>
+            <p className="text-sm font-black">{formatJOD(cartSummary.total)}</p>
+          </div>
+          <button onClick={() => setView('cart')} className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-black text-white">
+            {isAr ? 'إتمام الشراء (CliQ)' : 'Checkout (CliQ)'}
+          </button>
+        </div>
+      )}
+
+      {/* SUPPORT CHAT DRAWER */}
+      <button onClick={() => setSupportDrawerOpen(!supportDrawerOpen)} className="fixed bottom-5 start-5 z-40 hidden items-center gap-2 rounded-full bg-[#2563EB] px-4 py-3 text-xs font-black text-white shadow-xl hover:bg-[#3B82F6] md:flex">
+        <MessageSquare className="h-5 w-5" />
+        <span>{isAr ? 'الدعم الفني' : 'Support Chat'}</span>
+      </button>
+
+      {supportDrawerOpen && (
+        <div className={`fixed bottom-20 start-5 z-50 flex h-[400px] w-[320px] flex-col overflow-hidden rounded-3xl border shadow-2xl ${bgCard}`}>
+          <div className="flex items-center justify-between bg-[#2563EB] px-4 py-3 text-white">
+            <span className="text-sm font-black">{isAr ? 'شات الدعم الفني' : 'Support Chat'}</span>
+            <button onClick={() => setSupportDrawerOpen(false)}><X className="h-4 w-4" /></button>
+          </div>
+          <div className="flex-1 space-y-2 overflow-y-auto p-3 text-xs">
+            {(currentCustomerChat?.messages || []).length === 0 ? (
+              <p className={`py-8 text-center ${textMuted}`}>{isAr ? 'اكتب رسالتك وسيرد عليك الأدمن فوراً.' : 'Send a message to support.'}</p>
+            ) : (
+              currentCustomerChat.messages.map((m) => (
+                <div key={m.id} className={`flex ${m.sender === 'customer' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] rounded-2xl px-3 py-2 ${m.sender === 'customer' ? 'bg-[#2563EB] text-white' : 'bg-slate-500/20'}`}>{m.text}</div>
+                </div>
+              ))
+            )}
+          </div>
+          <form onSubmit={sendCustomerMessage} className="flex gap-2 border-t border-slate-500/20 p-2">
+            <input value={customerChatInput} onChange={(e) => setCustomerChatInput(e.target.value)} placeholder={isAr ? 'اكتب رسالتك...' : 'Message...'} className={`flex-1 rounded-xl border px-3 py-2 text-xs ${inputCls}`} />
+            <button type="submit" className="rounded-xl bg-[#2563EB] px-3 text-white"><Send className="h-4 w-4" /></button>
+          </form>
+        </div>
+      )}
+
+      {miniCartToast && (
+        <div className={`fixed bottom-20 end-4 z-50 w-80 overflow-hidden rounded-2xl border border-[#2563EB]/40 shadow-2xl ${bgCard}`}>
+          <div className="h-1 w-full bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-[#2563EB]" />
+          <div className="p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#60A5FA]">
+                <CheckCircle className="h-4 w-4 text-emerald-400" /> {isAr ? 'تمت الإضافة إلى السلة' : 'Added to Cart'}
+              </div>
+              <button onClick={() => setMiniCartToast(null)} className="text-slate-400"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="flex items-center gap-3">
+              <GameCover src={miniCartToast.image} alt={miniCartToast.title} className="h-12 w-20 shrink-0 rounded-lg" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{isAr ? miniCartToast.titleAr : miniCartToast.title}</p>
+                <p className="text-xs font-black text-[#3B82F6]">{formatJOD(getEffectivePrice(miniCartToast))}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button onClick={() => { setMiniCartToast(null); setView('cart'); }} className="flex-1 rounded-xl bg-[#2563EB] py-2 text-xs font-black text-white">{isAr ? 'إتمام الطلب' : 'Checkout'}</button>
+              <button onClick={() => setMiniCartToast(null)} className="flex-1 rounded-xl border border-[#3B82F6]/40 py-2 text-xs font-bold text-[#60A5FA]">{isAr ? 'متابعة' : 'Continue'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {notification && (
+        <div className={`fixed start-1/2 top-20 z-50 -translate-x-1/2 rounded-xl px-5 py-2.5 text-xs font-black shadow-2xl ${notification.type === 'error' ? 'bg-red-500 text-white' : 'bg-[#2563EB] text-white'}`}>
+          {notification.msg}
+        </div>
+      )}
+
+      <a href={`https://wa.me/962${db.settings.whatsapp.replace(/^0/, '')}`} target="_blank" rel="noreferrer" className="fixed bottom-5 end-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-[#22C55E] text-white shadow-xl hover:scale-110 md:flex">
+        <Phone className="h-6 w-6" />
+      </a>
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
